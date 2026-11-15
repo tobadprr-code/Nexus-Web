@@ -1,176 +1,153 @@
-# NEXUS Dev — Sitio web corporativo
+# NEXUS Dev — Sitio web
 
-Sitio institucional de **NEXUS Dev**, construido con Next.js 15 (App Router),
-TypeScript, Tailwind CSS y Framer Motion. Dark mode premium, cursor
-personalizado, animaciones al scroll, trilingüe (ES/EN/PT) y una demo
-interactiva en el Hero que simula el motor de automatización de la empresa
-en tiempo real.
+Sitio de **NEXUS Dev**: Next.js 15 (App Router), TypeScript, Tailwind CSS y
+[Motion](https://motion.dev) (antes Framer Motion). Una sola página, oscura,
+trilingüe (ES / EN / PT), pensada para que un dueño de negocio entienda qué
+hacemos y nos escriba por WhatsApp.
 
-## Estructura de marca
+## Cómo está armada la página
 
-El sitio refleja una estructura de "casa de marcas":
+El orden sigue un recorrido de venta (`app/page.tsx`):
 
-```
-NEXUS
-├── Nexus Webs   → diseño y desarrollo web para clientes (ej. Yasí Travel)
-├── Nexus Gym    → producto propio, SaaS de gestión para gimnasios
-└── Nexus Secure → producto propio, videovigilancia con IA
-```
+| # | Sección | Componente | Para qué está |
+|---|---------|------------|---------------|
+| 1 | Hero | `Hero.tsx` + `HeroDemo.tsx` | Promesa + demo de WhatsApp en un teléfono (se reproduce solo y responde si el visitante escribe) |
+| 2 | Rubros | `IndustriesMarquee.tsx` | Banda que se acelera con el scroll |
+| 3 | El problema | `Compare.tsx` | "Hoy, sin sistema" vs. "Con NEXUS" |
+| 4 | Servicios | `Services.tsx` + `ServiceVisuals.tsx` | Bento con una mini-animación por servicio |
+| 5 | Proyectos | `Projects.tsx` + `ProjectModal.tsx` | Destacados con captura real + tarjetas compactas |
+| 6 | Proceso | `Process.tsx` | Línea de tiempo que se llena con el scroll |
+| 7 | Stack | `TechStrip.tsx` | Franja compacta de tecnologías |
+| 8 | Nosotros | `About.tsx` | Fundador + los tres pilares |
+| 9 | Preguntas | `FAQ.tsx` | Acordeón |
+| 10 | Contacto | `Contact.tsx` | WhatsApp, email y formulario |
 
-- **Productos propios** (`t.products` en `lib/i18n/translations.ts`):
-  sistemas que NEXUS Dev desarrolla y mantiene — hoy Nexus Gym y Nexus Secure.
-- **Nexus Webs** (`t.nexusWebs`): proyectos de desarrollo web hechos para
-  clientes. Hoy solo tiene a Yasí Travel — es el array donde agregar futuros
-  clientes (por ejemplo, si sumás "Bricars Customlook" con datos reales del
-  proyecto — todavía no tengo el detalle de ese proyecto para incluirlo).
+`Navbar`, `Footer`, `WhatsAppFloat` y `ScrollProgress` acompañan toda la página.
 
-Para agregar un nuevo cliente de Nexus Webs: sumá un objeto en el array
-`nexusWebs.items` de cada idioma en `lib/i18n/translations.ts`, y su
-metadata visual (ícono, color, link) en `WEBS_META` dentro de
-`components/Projects.tsx`.
-
-## Estructura del proyecto
+## Estructura
 
 ```
-nexus-dev/
-├── app/
-│   ├── layout.tsx           # Layout raíz, fuentes, SEO, JSON-LD, hreflang
-│   ├── page.tsx              # Ensambla todas las secciones
-│   ├── globals.css           # Estilos base, cursor, marquee, skip-link
-│   ├── robots.ts             # robots.txt generado
-│   ├── sitemap.ts            # sitemap.xml generado
-│   └── api/
-│       └── contact/route.ts  # Envío real de emails (Resend) + anti-spam
-├── components/
-│   ├── Navbar.tsx / Footer.tsx
-│   ├── Hero.tsx / About.tsx / Services.tsx / Process.tsx / Team.tsx
-│   ├── Projects.tsx           # Productos propios + Nexus Webs
-│   ├── BrandTree.tsx          # Diagrama NEXUS → Webs/Gym/Secure
-│   ├── ProjectModal.tsx       # Caso de estudio al hacer click
-│   ├── TechStack.tsx / FAQ.tsx / Contact.tsx
-│   ├── InteractiveDemo.tsx    # Pipeline animado + chat simulado
-│   ├── LoadingScreen.tsx      # Splash inicial con la marca
-│   ├── LanguageSwitcher.tsx   # Selector ES/EN/PT
-│   ├── CustomCursor.tsx / ParticleField.tsx / TiltCard.tsx / MagneticButton.tsx
-│   └── ScrollProgress.tsx / SectionTag.tsx / Counter.tsx
-├── lib/
-│   ├── constants.ts           # WhatsApp, email, GitHub, ubicación
-│   └── i18n/
-│       ├── translations.ts    # Diccionario completo ES/EN/PT
-│       └── LanguageContext.tsx
-├── public/
-│   ├── logo-full.png / logo-full-dark.png   # Wordmark (claro/oscuro)
-│   ├── favicon.png / apple-touch-icon.png / icon-192.png / icon-512.png
-│   └── manifest.json
-├── tailwind.config.ts
-├── next.config.mjs
-├── tsconfig.json
-└── package.json
+app/
+  layout.tsx            # Fuentes, SEO, datos estructurados (negocio + FAQ)
+  page.tsx              # Ensambla las secciones
+  providers.tsx         # Idioma + configuración de animaciones
+  globals.css           # Colores base, utilidades y animaciones CSS
+  api/contact/route.ts  # Envío del formulario (Resend) + anti-spam
+components/
+  *.tsx                 # Una sección por archivo (ver tabla de arriba)
+  ui/                   # Piezas reutilizables
+    Reveal.tsx          #   aparición al scrollear / títulos palabra por palabra
+    SectionHeading.tsx  #   etiqueta + título + bajada
+    Frames.tsx          #   marco de navegador y de celular
+    Marquee.tsx         #   carrusel infinito (CSS)
+    Magnetic.tsx        #   botón que "se pega" al cursor
+    ScrollWords.tsx     #   párrafo que se enciende con el scroll
+    InView.tsx          #   pausa animaciones fuera de pantalla
+    spotlight.ts        #   reflejo que sigue al mouse en las tarjetas
+    SlashMark.tsx       #   las tres franjas del logo
+lib/
+  constants.ts          # WhatsApp, email, GitHub, ubicación, dominio
+  projects.ts           # Ícono, tecnologías, capturas y link de cada proyecto
+  i18n/
+    es.ts / en.ts / pt.ts   # TODOS los textos, un archivo por idioma
+    types.ts                # Forma de los textos (TypeScript avisa si falta algo)
+public/
+  screenshots/          # Capturas de los proyectos (.webp)
+  team/                 # Foto del fundador
 ```
 
-## 1. Instalación
+## Instalación y uso
 
-Requisitos: **Node.js 18.18+** (recomendado 20 LTS) y npm.
+Requisitos: **Node.js 18.18+** (recomendado 20 LTS o superior).
 
 ```bash
-cd nexus-dev
 npm install
+npm run dev      # http://localhost:3000
+npm run build    # build de producción
+npm run start
 ```
 
-### Variables de entorno
+### Variable de entorno (formulario de contacto)
 
-El formulario de contacto envía el email real a través de [Resend](https://resend.com)
-(tiene plan gratuito). Creá un archivo `.env.local` en la raíz con:
+El formulario envía el mail con [Resend](https://resend.com) (tiene plan
+gratuito). Creá un archivo `.env.local` en la raíz:
 
 ```
 RESEND_API_KEY=tu_api_key_de_resend
 ```
 
-Sin esta variable, el formulario responde con un error controlado en vez de
-fallar en silencio — no vas a perder ningún mensaje sin darte cuenta.
+Sin esa variable el formulario muestra un error y ofrece mandar el mismo
+mensaje por WhatsApp, así no se pierde ningún contacto.
 
-## 2. Desarrollo local
+## Tareas frecuentes
 
-```bash
-npm run dev
+### Cambiar un texto
+
+Todo el contenido visible está en `lib/i18n/es.ts`, `en.ts` y `pt.ts`.
+Buscá la clave en los tres archivos. En los títulos, lo que va entre
+`*asteriscos*` se muestra destacado (itálica verde):
+
+```ts
+heading: "De la idea al sistema, *en días*, no en meses",
 ```
 
-Abrí [http://localhost:3000](http://localhost:3000).
+### Agregar un proyecto
 
-## 3. Build de producción
+1. **Texto**: sumá un objeto al array que corresponda en los tres idiomas:
+   - `nexusWebs.items` → webs hechas para clientes
+   - `products.items` → productos propios
+   - `webDemos.items` → demos para mostrar
+2. **Datos visuales**: sumá su entrada, **en el mismo orden**, en
+   `lib/projects.ts` (`WEBS_META`, `PRODUCTS_META` o `DEMOS_META`): ícono,
+   tecnologías, link y capturas.
 
-```bash
-npm run build
-npm run start
-```
+Si el proyecto tiene `cover` (captura principal) aparece como **destacado**,
+en una fila grande. Si no, aparece como tarjeta compacta en "Más sistemas de
+la casa". Las capturas van en `public/screenshots/`:
 
-## 4. Deploy en Vercel
+- `cover` con `pan: true`: captura larga de toda la página (≈1200 px de ancho);
+  se recorre sola al pasar el mouse.
+- `mobile`: captura en celular (≈600 px de ancho), se muestra en un teléfono.
+- `gallery`: imágenes del carrusel dentro del detalle.
 
-**Opción A — CLI:**
+### Cambiar datos de contacto o dominio
 
-```bash
-npm i -g vercel
-vercel
-```
+`lib/constants.ts` (WhatsApp, email, GitHub, ubicación y `SITE_URL`, que se
+usa en el SEO, `robots.txt` y `sitemap.xml`).
 
-**Opción B — Dashboard:**
+### Cambiar colores o tipografías
 
-1. Subí el proyecto a un repositorio de GitHub/GitLab/Bitbucket.
-2. Entrá a [vercel.com/new](https://vercel.com/new) e importá el repo.
-3. Agregá la variable de entorno `RESEND_API_KEY` en **Project Settings →
-   Environment Variables**.
+- Colores: `tailwind.config.ts` (`brand` es el verde lima del logo).
+- Tipografías: `app/layout.tsx` (Onest para texto, Instrument Serif itálica
+  para destacados, Geist Mono para etiquetas).
+
+## Deploy en Vercel
+
+1. Subí el proyecto a un repositorio de GitHub.
+2. En [vercel.com/new](https://vercel.com/new) importá el repo.
+3. Agregá `RESEND_API_KEY` en **Project Settings → Environment Variables**.
 4. Deploy. Vercel detecta Next.js automáticamente.
 
-## Idiomas (ES / EN / PT)
+## Anti-spam del formulario
 
-Todo el contenido visible vive en `lib/i18n/translations.ts`, un diccionario
-por idioma. El selector en el navbar guarda la preferencia en
-`localStorage` y detecta el idioma del navegador la primera vez. Para
-editar un texto, buscá la clave correspondiente en las tres secciones
-(`es`, `en`, `pt`) del archivo.
+`app/api/contact/route.ts` tiene tres capas:
 
-**Lo que NO está traducido todavía** (queda en español, ya que son datos
-reales/demo, no contenido de marketing): los mensajes de ejemplo dentro del
-chat interactivo del Hero para los rubros no cubiertos por sus 5 categorías
-de palabras clave, y los nombres propios de proyectos y tecnologías (Yasí
-Travel, PHP, n8n, etc. — no se traducen, son nombres propios).
-
-## Anti-spam del formulario de contacto
-
-`app/api/contact/route.ts` incluye tres capas básicas:
-- **Honeypot**: un campo oculto (`company_website`) que solo un bot llenaría.
-- **Time-trap**: rechaza envíos hechos en menos de 2 segundos desde que se
-  renderizó el formulario.
-- **Rate limit**: máximo 5 envíos por minuto por IP (en memoria — se resetea
-  si la función serverless se reinicia; para un límite más estricto en alto
-  tráfico, migrar a Upstash Redis o Vercel KV).
-
-## Personalización rápida
-
-- **WhatsApp / email de contacto:** editar `lib/constants.ts`.
-- **Colores:** editar los tokens `nexus.*` en `tailwind.config.ts`.
-- **Dominio en metadata/SEO:** reemplazar `https://nexusdev.com.ar` en
-  `app/layout.tsx`, `app/robots.ts` y `app/sitemap.ts` por el dominio real.
-- **Textos y traducciones:** todo vive en `lib/i18n/translations.ts`.
-- **Productos y proyectos:** editar `t.products` / `t.nexusWebs` en
-  `translations.ts`, y su metadata visual en `components/Projects.tsx`.
+- **Honeypot**: un campo oculto que solo un bot completaría.
+- **Time-trap**: rechaza envíos hechos en menos de 2 segundos.
+- **Rate limit**: máximo 5 envíos por minuto por IP (en memoria; para algo
+  más estricto, migrar a Upstash Redis o Vercel KV).
 
 ## Notas de diseño
 
-- Paleta: negro profundo `#07080a`, superficie `#0c0e11`, acento primario
-  verde neón `#00ff9d` (tomado del isotipo), cian `#00d9ff` y púrpura
-  `#a855f7` como acentos secundarios en glows y gradientes de botones.
-- Tipografía: **Space Grotesk** (títulos), **Inter** (cuerpo), **JetBrains
-  Mono** (labels, datos, terminal).
-- El divisor con la franja diagonal (`.slash-divider` en `globals.css`)
-  reutiliza el lenguaje visual del isotipo de NEXUS en vez de separadores
-  genéricos.
-- El marquee de tecnologías usa clases CSS dedicadas (no `style` inline)
-  para que la pausa en hover y el modo "reducir movimiento" del sistema
-  operativo no lo dejen congelado.
-- Cursor personalizado, partículas y animaciones respetan
-  `prefers-reduced-motion` (con la excepción intencional del marquee) y se
-  desactivan automáticamente en dispositivos táctiles.
-- Accesibilidad: skip-link al contenido principal, `aria-live` en el estado
-  del formulario, contraste de texto ajustado a AA, `lang` del documento
-  sincronizado con el idioma elegido.
+- **Color**: fondo casi negro `#070808` y un solo acento, el verde lima
+  `#b4ec00` tomado del isotipo. Los colores de WhatsApp se usan solo dentro
+  de los mockups de chat.
+- **Movimiento**: animaciones cortas, solo con `transform` y `opacity`. Las
+  que están en loop se pausan fuera de pantalla y todo respeta la opción
+  "reducir movimiento" del sistema operativo.
+- **Rendimiento**: el hero entra con CSS puro (se ve antes de que cargue el
+  JavaScript), no hay pantalla de carga ni cursor personalizado, y las
+  capturas están en WebP.
+- **Accesibilidad**: link "saltar al contenido", foco visible, etiquetas en
+  el formulario, modales que se cierran con Escape y `lang` sincronizado con
+  el idioma elegido.

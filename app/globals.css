@@ -2,46 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  scroll-behavior: smooth;
-}
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
 
-html,
-body {
-  background-color: #07080a;
-  color: #f2f4f2;
-  overflow-x: hidden;
-  max-width: 100%;
-}
+  html,
+  body {
+    background-color: #070808;
+    color: #f3f5f0;
+  }
 
-body {
-  cursor: default;
-  -webkit-tap-highlight-color: transparent;
-}
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-::selection {
-  background: #00ff9d;
-  color: #07080a;
-}
+  ::selection {
+    background: #b4ec00;
+    color: #0a1000;
+  }
 
-::-webkit-scrollbar {
-  width: 10px;
-}
-::-webkit-scrollbar-track {
-  background: #07080a;
-}
-::-webkit-scrollbar-thumb {
-  background: #1d222b;
-  border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #00ff9d;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b4ec00;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070808;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1f2422;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8ab800;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.marquee-track):not(.marquee-track *),
-  *:not(.marquee-track):not(.marquee-track *)::before,
-  *:not(.marquee-track):not(.marquee-track *)::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
@@ -49,134 +71,77 @@ body {
   }
 }
 
-/* visible keyboard focus */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid #00ff9d;
-  outline-offset: 3px;
-  border-radius: 2px;
+/* Las animaciones en loop se pausan cuando su bloque no está en pantalla
+   (ver components/ui/InView.tsx) — ahorra batería y CPU en celulares. */
+[data-inview="false"],
+[data-inview="false"] *,
+[data-inview="false"] *::before,
+[data-inview="false"] *::after {
+  animation-play-state: paused !important;
 }
 
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: -100px;
-  z-index: 200;
-  background: #00ff9d;
-  color: #07080a;
-  padding: 0.75rem 1.25rem;
-  border-radius: 9999px;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: top 0.2s ease;
-}
-.skip-link:focus {
-  top: 1rem;
-}
-
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
+/* ------------------------------------------------------------------ */
+/* Componentes                                                         */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8;
   }
-  to {
-    transform: translateX(-50%);
+
+  /* Etiqueta chica sobre los títulos de sección */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand;
   }
-}
 
-.marquee-track {
-  animation-name: marquee-scroll;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-duration: var(--marquee-duration, 30s);
-}
-.marquee-track.marquee-reverse {
-  animation-direction: reverse;
-}
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-/* signature diagonal slash divider — echoes the NEXUS mark */
-.slash-divider {
-  position: relative;
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(90deg, transparent, #1d222b 20%, #1d222b 80%, transparent);
-}
-.slash-divider::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -7px;
-  width: 28px;
-  height: 14px;
-  background: #00ff9d;
-  clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-  box-shadow: 0 0 16px 2px rgba(0, 255, 157, 0.55);
-  transform: translateX(-50%);
-}
-
-.grid-fade {
-  background-image: linear-gradient(to right, #ffffff09 1px, transparent 1px),
-    linear-gradient(to bottom, #ffffff09 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 90%);
-}
-
-.glass-panel {
-  background: rgba(12, 14, 20, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  -webkit-overflow-scrolling: touch;
-}
-
-/* barrido de brillo sobre los CTA principales — refuerzo sutil de "premium" en hover */
-.btn-shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.btn-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.35) 48%,
-    transparent 76%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.btn-shine:hover::after {
-  transform: translateX(120%);
-}
-
-/* punto pulsante reutilizable (badges "en vivo", nav activo, etc.) */
-@keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(0, 255, 157, 0.45);
+  /* Palabra destacada dentro de un título: serif itálica + lima */
+  em.accent {
+    @apply font-serif italic font-normal text-brand;
+    font-size: 1.07em;
+    letter-spacing: -0.015em;
+    padding-right: 0.04em;
   }
-  50% {
-    box-shadow: 0 0 0 5px rgba(0, 255, 157, 0);
+
+  .card {
+    @apply rounded-3xl border border-white/[0.08] bg-surface;
+  }
+
+  .btn {
+    @apply relative inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[15px] font-semibold transition duration-200 ease-out active:scale-[0.98];
+  }
+  .btn-sm {
+    @apply h-10 px-4 text-sm;
+  }
+  .btn-primary {
+    @apply overflow-hidden bg-brand text-brand-ink shadow-glow hover:bg-brand-light;
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+    transform: translateX(-130%);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .btn-primary:hover::after {
+    transform: translateX(130%);
+  }
+  .btn-secondary {
+    @apply border border-white/[0.12] bg-white/[0.03] text-ink hover:border-brand/50 hover:bg-white/[0.06];
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-white/[0.08] bg-void px-4 py-3.5 text-[15px] text-ink transition-colors duration-200 placeholder:text-ink-dim hover:border-white/[0.16] focus:border-brand/70 focus:outline-none focus:ring-4 focus:ring-brand/10;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-ink-muted;
   }
 }
-.pulse-dot {
-  animation: pulse-dot 2.2s ease-out infinite;
-}
 
-/* accesibilidad: link para saltar la navegación (solo visible al navegar con teclado) */
+/* ------------------------------------------------------------------ */
+/* Skip link                                                           */
+/* ------------------------------------------------------------------ */
 .skip-link {
   position: fixed;
   top: 8px;
@@ -184,14 +149,470 @@ textarea:focus-visible {
   z-index: 200;
   padding: 10px 16px;
   border-radius: 9999px;
-  background: #00ff9d;
-  color: #07080a;
-  font-family: var(--font-mono), monospace;
-  font-size: 13px;
-  font-weight: 500;
+  background: #b4ec00;
+  color: #0a1000;
+  font-size: 14px;
+  font-weight: 600;
   transform: translateY(-160%);
   transition: transform 0.2s ease;
 }
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fondos                                                              */
+/* ------------------------------------------------------------------ */
+.bg-grid {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.bg-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.mask-fade-b {
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+}
+.mask-radial-top {
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, #000 30%, transparent 78%);
+}
+.mask-radial-center {
+  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 75%);
+}
+.mask-edges-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Grano fino: da textura "cinematográfica" a los paneles grandes */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* Aurora del hero: gradientes radiales (sin filtros blur, livianos en móvil) */
+.aurora {
+  background: radial-gradient(52% 46% at 78% 8%, rgba(180, 236, 0, 0.16), transparent 70%),
+    radial-gradient(38% 40% at 12% 0%, rgba(52, 211, 153, 0.1), transparent 72%),
+    radial-gradient(60% 50% at 50% 110%, rgba(180, 236, 0, 0.06), transparent 70%);
+  animation: aurora-drift 16s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-1.5%, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(1.5%, 1.5%, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* Haces de luz muy sutiles que bajan desde arriba */
+.light-rays {
+  background: conic-gradient(
+    from 180deg at 50% -8%,
+    transparent 0deg,
+    transparent 150deg,
+    rgba(180, 236, 0, 0.07) 166deg,
+    transparent 174deg,
+    rgba(255, 255, 255, 0.05) 184deg,
+    transparent 192deg,
+    rgba(180, 236, 0, 0.06) 203deg,
+    transparent 214deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+
+/* Brillo que sigue al mouse dentro del hero */
+.pointer-glow {
+  background: radial-gradient(420px circle at var(--px, 50%) var(--py, 30%), rgba(180, 236, 0, 0.09), transparent 65%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Entrada del hero (CSS puro: se ve antes de que cargue el JS)        */
+/* ------------------------------------------------------------------ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.rise {
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ------------------------------------------------------------------ */
+/* Efectos reutilizables                                               */
+/* ------------------------------------------------------------------ */
+
+/* Texto con brillo que lo recorre (badge del hero) */
+.shimmer-text {
+  background: linear-gradient(100deg, #a9b0aa 0%, #a9b0aa 40%, #ffffff 50%, #a9b0aa 60%, #a9b0aa 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 4.5s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Haz de luz que recorre el borde de una tarjeta */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.border-beam {
+  position: relative;
+}
+.border-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0%,
+    transparent 72%,
+    rgba(180, 236, 0, 0.2) 80%,
+    #b4ec00 90%,
+    #f3ffd0 93%,
+    transparent 96%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin var(--beam-duration, 7s) linear infinite;
+}
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Tarjeta con reflejo que sigue al mouse (borde + interior) */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, -40%), rgba(180, 236, 0, 0.6), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(440px circle at var(--mx, 50%) var(--my, -40%), rgba(180, 236, 0, 0.07), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+@media (hover: hover) {
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Marquee infinito (dos pistas idénticas que se desplazan su propio ancho) */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  gap: var(--gap, 1rem);
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100%;
+  gap: var(--gap, 1rem);
+  animation: marquee-x var(--duration, 40s) linear infinite;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+@media (hover: hover) {
+  .marquee-pausable:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+@keyframes marquee-x {
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+  }
+}
+
+/* Flotación suave para tarjetas del hero */
+@keyframes float-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+.float-y {
+  animation: float-y 4.5s ease-in-out infinite alternate;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Anillos concéntricos detrás del teléfono */
+@keyframes ring-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: var(--o, 0.5);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.045);
+    opacity: calc(var(--o, 0.5) * 0.55);
+  }
+}
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  border: 1px solid rgba(180, 236, 0, 0.22);
+  transform: translate(-50%, -50%);
+  animation: ring-pulse 5s ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Punto "en vivo" */
+@keyframes live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.live-dot {
+  position: relative;
+  display: inline-block;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 9999px;
+  background: #b4ec00;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #b4ec00;
+  animation: live-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Tres puntitos de "escribiendo…" */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+
+/* Cometa que recorre los cables del diagrama de automatización */
+@keyframes beam-flow {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.beam-path {
+  stroke-dasharray: 16 100;
+  stroke-dashoffset: 16;
+  animation: beam-flow var(--duration, 2.8s) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* Etiquetas que aparecen en secuencia (visual de IA) */
+@keyframes tag-cycle {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  14%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.tag-cycle {
+  opacity: 0;
+  animation: tag-cycle 6.5s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* Notificación que entra y sale (visual de apps) */
+@keyframes toast-cycle {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+  }
+  22%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+.toast-cycle {
+  opacity: 0;
+  animation: toast-cycle 5s ease-in-out infinite;
+}
+
+/* Captura larga que se recorre sola dentro de su marco */
+.shot-frame {
+  container-type: size;
+}
+.shot-pan {
+  transition: transform 5.5s cubic-bezier(0.45, 0, 0.2, 1);
+  will-change: transform;
+}
+@media (hover: hover) {
+  .group:hover .shot-pan {
+    transform: translateY(calc(-100% + 100cqh));
+  }
+}
+@media (hover: none) {
+  .shot-pan {
+    animation: shot-pan 16s ease-in-out 1.2s infinite alternate;
+  }
+}
+@keyframes shot-pan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% + 100cqh));
+  }
+}
+
+/* Anillo del botón flotante de WhatsApp: un pulso cada tanto, no constante */
+@keyframes fab-ring {
+  0%,
+  70% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+.fab-ring {
+  animation: fab-ring 4.5s ease-out infinite;
+}
+
+/* Cursor de tipeo */
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1s step-end infinite;
 }

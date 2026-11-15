@@ -1,153 +1,139 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { useRef, type CSSProperties } from "react";
+import { ArrowDown, Check } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { WHATSAPP_URL } from "@/lib/constants";
+import { SECTIONS, buildWhatsAppUrl } from "@/lib/constants";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import ParticleField from "./ParticleField";
-import InteractiveDemo from "./InteractiveDemo";
-import MagneticButton from "./MagneticButton";
-import Counter from "./Counter";
+import HeroDemo from "./HeroDemo";
+import Magnetic from "./ui/Magnetic";
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+/** Una línea del título: cada palabra entra con un pequeño desfase. */
+function TitleLine({ text, start }: { text: string; start: number }) {
+  return (
+    <span className="block">
+      {text.split(" ").map((word, i) => (
+        <span key={`${word}-${i}`}>
+          {i > 0 ? " " : null}
+          <span className="rise inline-block" style={delay(start + i * 70)}>
+            {word}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export default function Hero() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const h = t.hero;
-
   const sectionRef = useRef<HTMLElement>(null);
-  const spotX = useMotionValue(-400);
-  const spotY = useMotionValue(-400);
-  const springX = useSpring(spotX, { stiffness: 120, damping: 24 });
-  const springY = useSpring(spotY, { stiffness: 120, damping: 24 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    spotX.set(e.clientX - rect.left);
-    spotY.set(e.clientY - rect.top);
+  // El brillo de fondo sigue al mouse (solo escritorio, vía variables CSS).
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const el = sectionRef.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--px", `${e.clientX - r.left}px`);
+    el.style.setProperty("--py", `${e.clientY - r.top}px`);
   };
 
   return (
     <section
-      id="top"
+      id={SECTIONS.top}
       ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      className="relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
+      onPointerMove={onPointerMove}
+      className="relative isolate overflow-hidden pb-14 pt-28 sm:pt-36 lg:pb-20 lg:pt-40"
     >
-      <div className="absolute inset-0 grid-fade" aria-hidden />
-      <ParticleField />
-      <motion.div
-        className="pointer-events-none absolute h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-nexus-green/[0.07] blur-[110px]"
-        style={{ left: springX, top: springY }}
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute left-1/2 top-[-10%] h-[560px] w-[560px] -translate-x-1/2 rounded-full bg-nexus-green/[0.08] blur-[140px]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute right-[5%] top-[30%] h-[320px] w-[320px] rounded-full bg-nexus-purple/[0.10] blur-[120px]"
-        aria-hidden
-      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="bg-grid mask-radial-top absolute inset-0" />
+        <div className="aurora absolute inset-0" />
+        <div className="light-rays absolute inset-0" />
+        <div className="pointer-glow absolute inset-0 hidden lg:block" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-void to-transparent" />
+      </div>
 
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-16 px-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="container-x grid items-center gap-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-6">
         <div>
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 font-mono text-xs text-nexus-green"
+          <div
+            className="rise inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-3 pr-4 text-[13px] font-medium backdrop-blur"
+            style={delay(0)}
           >
-            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-nexus-green shadow-glow-sm" />
-            {h.badge}
-          </motion.div>
+            <span className="live-dot" aria-hidden />
+            <span className="shimmer-text">{h.badge}</span>
+          </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="text-balance font-display text-[clamp(2.25rem,10vw,3.75rem)] font-semibold leading-[0.95] tracking-tight text-ink sm:text-6xl lg:text-[4.4rem]"
+          {/* key={lang}: al cambiar de idioma el título vuelve a animarse */}
+          <h1
+            key={lang}
+            className="mt-7 text-[clamp(2.75rem,12.5vw,4.4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-ink sm:text-[4.75rem] lg:text-[5rem] xl:text-[5.6rem]"
           >
-            {h.titlePre}{" "}
-            <span className="relative inline-block">
-              <span className="bg-gradient-to-r from-nexus-green to-nexus-cyan bg-clip-text text-transparent">
-                {h.titleHighlight}
+            <TitleLine text={h.titlePre} start={90} />
+            <span className="block">
+              <span className="rise relative inline-block" style={delay(260)}>
+                <em className="accent">{h.titleHighlight}</em>
+                <svg
+                  aria-hidden
+                  viewBox="0 0 300 18"
+                  preserveAspectRatio="none"
+                  className="absolute -bottom-[0.06em] left-0 h-[0.2em] w-full overflow-visible"
+                >
+                  <path
+                    d="M4 12 C 60 3, 150 2, 296 9"
+                    pathLength={100}
+                    fill="none"
+                    stroke="#b4ec00"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    className="draw-line"
+                    style={delay(950)}
+                  />
+                </svg>
               </span>
-            </span>{" "}
-            {h.titlePost}
-          </motion.h1>
+            </span>
+            <TitleLine text={h.titlePost} start={380} />
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="mt-6 max-w-xl text-balance font-body text-lg text-ink-muted"
-          >
+          <p className="rise mt-7 max-w-xl text-lg leading-relaxed text-ink-muted sm:text-xl" style={delay(520)}>
             {h.subtitle}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-10 flex flex-wrap items-center gap-4"
-          >
-            <MagneticButton
-              as="a"
-              href="#proyectos"
-              data-cursor-hover
-              className="group btn-shine inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-nexus-green to-nexus-cyan px-6 py-3.5 font-mono text-sm font-medium text-void"
-            >
-              {h.ctaProjects}
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </MagneticButton>
-            <MagneticButton
-              as="a"
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor-hover
-              className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3.5 font-mono text-sm text-ink transition-colors hover:border-nexus-green hover:text-nexus-green"
-            >
-              <FaWhatsapp size={16} />
-              {h.ctaContact}
-            </MagneticButton>
-          </motion.div>
+          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(640)}>
+            <Magnetic className="w-full sm:w-auto">
+              <a
+                href={buildWhatsAppUrl(t.whatsapp.defaultMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary w-full sm:w-auto"
+              >
+                <FaWhatsapp size={19} aria-hidden />
+                {h.ctaPrimary}
+              </a>
+            </Magnetic>
+            <a href={`#${SECTIONS.projects}`} className="btn btn-secondary group w-full sm:w-auto">
+              {h.ctaSecondary}
+              <ArrowDown size={16} className="transition-transform duration-200 group-hover:translate-y-0.5" aria-hidden />
+            </a>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="mt-14 flex flex-wrap gap-x-10 gap-y-4 font-mono text-xs text-ink-dim"
-          >
-            <div>
-              <span className="text-2xl font-display font-semibold text-ink">
-                <Counter to={10} prefix="+" />
-              </span>
-              <p className="mt-1">{h.statSystems}</p>
-            </div>
-            <div>
-              <span className="text-2xl font-display font-semibold text-ink">24/7</span>
-              <p className="mt-1">{h.stat247}</p>
-            </div>
-            <div>
-              <span className="text-2xl font-display font-semibold text-ink">
-                <Counter to={100} suffix="%" />
-              </span>
-              <p className="mt-1">{h.statCustom}</p>
-            </div>
-          </motion.div>
+          <ul className="rise mt-9 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-ink-muted" style={delay(760)}>
+            {h.trust.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-brand/15 text-brand">
+                  <Check size={11} strokeWidth={3} aria-hidden />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30, rotate: -2 }}
-          animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ duration: 0.8, delay: 0.35 }}
-          className="flex justify-center lg:justify-end"
-        >
-          <InteractiveDemo />
-        </motion.div>
+        <div className="rise" style={delay(420)}>
+          <HeroDemo />
+        </div>
       </div>
     </section>
   );

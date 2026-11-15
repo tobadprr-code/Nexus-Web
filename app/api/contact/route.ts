@@ -4,11 +4,10 @@ import { EMAIL } from "@/lib/constants";
 
 export const runtime = "nodejs";
 
-// --- Rate limiting (in-memory, per serverless instance) ---
-// This is a best-effort limiter: serverless functions may spin up new
-// instances, so it does not guarantee a hard global limit. For stronger
-// protection in high-traffic production, swap this for Upstash Redis or
-// Vercel's KV-based rate limiting.
+// --- Rate limiting (en memoria, por instancia serverless) ---
+// Es un límite "best effort": las funciones serverless pueden levantar nuevas
+// instancias, así que no garantiza un tope global. Para algo más estricto en
+// producción con mucho tráfico, migrar a Upstash Redis o Vercel KV.
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const hits = new Map<string, number[]>();
@@ -21,90 +20,85 @@ function isRateLimited(ip: string) {
   return timestamps.length > MAX_REQUESTS_PER_WINDOW;
 }
 
+function isEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
 function isValidEmailOrPhone(value: string) {
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const phone = /[\d+][\d\s()-]{6,}/;
-  return email.test(value) || phone.test(value);
+  return isEmail(value) || /[\d+][\d\s()-]{6,}/.test(value);
+}
+
+/** Texto plano, recortado: evita saltos de línea raros en el asunto y mensajes gigantes. */
+function clean(value: unknown, max: number) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
 
     if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: "Demasiadas solicitudes. Probá de nuevo en un minuto." },
-        { status: 429 }
-      );
+      return NextResponse.json({ error: "Demasiadas solicitudes. Probá de nuevo en un minuto." }, { status: 429 });
     }
 
     const body = await req.json();
-    const { name, business, contact, message, company_website, formRenderedAt } = body ?? {};
+    const { company_website, formRenderedAt } = body ?? {};
+    const name = clean(body?.name, 120);
+    const business = clean(body?.business, 160);
+    const contact = clean(body?.contact, 160);
+    const message = clean(body?.message, 4000);
 
-    // Honeypot: real users never fill this hidden field. If it has a
-    // value, silently pretend success so the bot doesn't learn anything.
+    // Honeypot: una persona real nunca completa este campo oculto. Si viene con
+    // valor, respondemos "ok" en silencio para que el bot no aprenda nada.
     if (company_website) {
       return NextResponse.json({ ok: true });
     }
 
-    // Time-trap: a human takes at least a couple of seconds to fill the
-    // form. Anything faster is almost certainly a bot submitting instantly.
+    // Time-trap: una persona tarda al menos un par de segundos en completar el
+    // formulario. Algo más rápido es casi seguro un bot.
     if (typeof formRenderedAt === "number" && Date.now() - formRenderedAt < 2000) {
-      return NextResponse.json(
-        { error: "El formulario se envió demasiado rápido." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "El formulario se envió demasiado rápido." }, { status: 400 });
     }
 
-    if (!name || typeof name !== "string" || name.trim().length < 2) {
+    if (name.length < 2) {
       return NextResponse.json({ error: "Nombre inválido." }, { status: 400 });
     }
-    if (!contact || typeof contact !== "string" || !isValidEmailOrPhone(contact)) {
-      return NextResponse.json(
-        { error: "Ingresá un email o WhatsApp válido." },
-        { status: 400 }
-      );
+    if (!isValidEmailOrPhone(contact)) {
+      return NextResponse.json({ error: "Ingresá un email o WhatsApp válido." }, { status: 400 });
     }
-    if (!message || typeof message !== "string" || message.trim().length < 5) {
+    if (message.length < 5) {
       return NextResponse.json({ error: "Contanos un poco más." }, { status: 400 });
     }
 
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
-      console.error(
-        "RESEND_API_KEY no configurada. Agregala como variable de entorno para enviar emails reales."
-      );
-      return NextResponse.json(
-        { error: "El envío de emails no está configurado todavía." },
-        { status: 500 }
-      );
+      console.error("RESEND_API_KEY no configurada. Agregala como variable de entorno para enviar emails reales.");
+      return NextResponse.json({ error: "El envío de emails no está configurado todavía." }, { status: 500 });
     }
 
     const resend = new Resend(apiKey);
+    const subjectLine = `Nuevo contacto de ${name}${business ? ` · ${business}` : ""}`.replace(/[\r\n]+/g, " ");
 
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "NEXUS Dev <onboarding@resend.dev>",
       to: EMAIL,
-      replyTo: isValidEmailOrPhone(contact) && contact.includes("@") ? contact : undefined,
-      subject: `Nuevo contacto de ${name}${business ? ` · ${business}` : ""}`,
-      text: [
-        `Nombre: ${name}`,
-        business ? `Negocio: ${business}` : null,
-        `Contacto: ${contact}`,
-        "",
-        message,
-      ]
-        .filter(Boolean)
+      replyTo: isEmail(contact) ? contact : undefined,
+      subject: subjectLine,
+      text: [`Nombre: ${name}`, business ? `Negocio: ${business}` : null, `Contacto: ${contact}`, "", message]
+        .filter((line) => line !== null)
         .join("\n"),
     });
+
+    // Resend no lanza excepción cuando falla: devuelve { error }. Sin este
+    // chequeo el formulario mostraba "enviado" aunque el mail nunca saliera.
+    if (error) {
+      console.error("Resend rechazó el envío:", error);
+      return NextResponse.json({ error: "No pudimos enviar el mensaje." }, { status: 502 });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Error enviando el formulario de contacto:", err);
-    return NextResponse.json(
-      { error: "No pudimos enviar el mensaje." },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "No pudimos enviar el mensaje." }, { status: 500 });
   }
 }

@@ -1,308 +1,311 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Send, CheckCircle2, AlertCircle } from "lucide-react";
-import { FaWhatsapp, FaGithub } from "react-icons/fa";
-import { SiGmail } from "react-icons/si";
-import SectionTag from "./SectionTag";
-import { WHATSAPP_URL, WHATSAPP_DISPLAY, EMAIL, GITHUB_URL } from "@/lib/constants";
+import { AnimatePresence, motion } from "motion/react";
+import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, Send } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import { EMAIL, SECTIONS, WHATSAPP_DISPLAY, buildWhatsAppUrl } from "@/lib/constants";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { Reveal } from "./ui/Reveal";
+import { Eyebrow } from "./ui/SectionHeading";
 
-function RotatingBusiness() {
-  const { t } = useLanguage();
-  const words = t.contact.businessWords;
+/** Palabra que rota dentro del título ("gimnasio", "kiosco", …). */
+function RotatingWord({ words }: { words: string[] }) {
   const [i, setI] = useState(0);
 
   useEffect(() => {
     setI(0);
-    const interval = setInterval(() => setI((v) => (v + 1) % words.length), 2200);
-    return () => clearInterval(interval);
+    const id = window.setInterval(() => setI((v) => (v + 1) % words.length), 2300);
+    return () => window.clearInterval(id);
   }, [words]);
 
   const current = words[i] ?? words[0];
 
   return (
-    <span className="relative inline-flex min-w-[7ch] items-baseline justify-center gap-2 align-baseline">
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={current.label}
-          initial={{ y: 18, opacity: 0, filter: "blur(4px)" }}
+    <span className="relative inline-flex overflow-hidden pb-[0.12em] align-bottom">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.em
+          key={current}
+          initial={{ y: "70%", opacity: 0, filter: "blur(6px)" }}
           animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-          exit={{ y: -18, opacity: 0, filter: "blur(4px)" }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="inline-flex items-baseline gap-2 whitespace-nowrap"
+          exit={{ y: "-70%", opacity: 0, filter: "blur(6px)" }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="accent inline-block whitespace-nowrap"
         >
-          <span>{current.emoji}</span>
-          <span className="bg-gradient-to-r from-nexus-green to-nexus-cyan bg-clip-text text-transparent">
-            {current.label}
-          </span>
-        </motion.span>
+          {current}
+        </motion.em>
       </AnimatePresence>
     </span>
   );
 }
 
+type Status = "idle" | "loading" | "sent" | "error";
+
 export default function Contact() {
   const { t } = useLanguage();
   const c = t.contact;
 
-  const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
-  const renderedAt = useRef(Date.now());
+  const [status, setStatus] = useState<Status>("idle");
+  const formRef = useRef<HTMLFormElement>(null);
+  const renderedAt = useRef(0);
 
   useEffect(() => {
     renderedAt.current = Date.now();
   }, []);
 
+  const readForm = () => {
+    const data = new FormData(formRef.current ?? undefined);
+    return {
+      name: String(data.get("name") ?? "").trim(),
+      business: String(data.get("business") ?? "").trim(),
+      contact: String(data.get("contact") ?? "").trim(),
+      message: String(data.get("message") ?? "").trim(),
+      company_website: String(data.get("company_website") ?? ""),
+    };
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus("loading");
-    setErrorMsg("");
-
-    const form = e.currentTarget;
-    const data = new FormData(form);
-
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: data.get("name"),
-          business: data.get("business"),
-          contact: data.get("contact"),
-          message: data.get("message"),
-          company_website: data.get("company_website"),
-          formRenderedAt: renderedAt.current,
-        }),
+        body: JSON.stringify({ ...readForm(), formRenderedAt: renderedAt.current }),
       });
-
-      const json = await res.json();
-
       if (!res.ok) {
-        setErrorMsg(json.error || c.errorText);
         setStatus("error");
         return;
       }
-
       setStatus("sent");
-      form.reset();
+      formRef.current?.reset();
     } catch {
-      setErrorMsg(c.errorText);
       setStatus("error");
     }
   };
 
+  // Plan B sin backend: abre WhatsApp con lo que la persona ya escribió en el formulario.
+  // Para este camino alcanza con el mensaje (el contacto ya es su propio WhatsApp).
+  const sendViaWhatsApp = () => {
+    const { name, business, message } = readForm();
+    if (!message) {
+      const field = formRef.current?.elements.namedItem("message");
+      if (field instanceof HTMLTextAreaElement) field.reportValidity();
+      return;
+    }
+    window.open(buildWhatsAppUrl(c.whatsappFormMessage({ name, business, message })), "_blank", "noopener,noreferrer");
+  };
+
   return (
-    <section id="contacto" className="relative overflow-hidden py-24 sm:py-32">
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-nexus-green/[0.06] blur-[140px]"
-        aria-hidden
-      />
-      <div className="relative mx-auto max-w-7xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          className="mb-16 text-center"
-        >
-          <div className="flex justify-center">
-            <SectionTag>{c.tag}</SectionTag>
+    <section id={SECTIONS.contact} className="relative py-24 sm:py-32">
+      <div className="container-x">
+        <div className="grain relative overflow-hidden rounded-[32px] border border-white/[0.08] bg-surface px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="bg-grid mask-radial-top absolute inset-0 opacity-70" />
+            <div className="absolute inset-0 bg-[radial-gradient(55%_55%_at_50%_0%,rgba(180,236,0,0.14),transparent_70%)]" />
           </div>
-          <h2 className="mx-auto flex flex-wrap items-baseline justify-center gap-x-3 text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-            {c.headingPrefix}
-            <RotatingBusiness />
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-balance font-body text-ink-muted">
-            {c.subtitle}
-          </p>
-        </motion.div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr]">
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6 }}
-            className="flex flex-col gap-5"
-          >
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor-hover
-              className="group flex items-center gap-5 rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-nexus-green/50"
-            >
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-nexus-green/10 text-nexus-green">
-                <FaWhatsapp size={26} />
-              </div>
-              <div>
-                <p className="font-mono text-xs text-ink-dim">{c.whatsappLabel}</p>
-                <p className="mt-1 font-display text-lg text-ink">{WHATSAPP_DISPLAY}</p>
-              </div>
-            </a>
+          <div className="relative z-[1]">
+            <Reveal className="mx-auto max-w-4xl text-center">
+              <Eyebrow>{c.tag}</Eyebrow>
+              <h2 className="mt-6 text-[2.35rem] font-medium leading-[1.05] tracking-[-0.04em] text-ink sm:text-6xl lg:text-[4.25rem]">
+                {c.headingPrefix} <RotatingWord words={c.businessWords} />
+                {c.headingSuffix ? ` ${c.headingSuffix}` : null}
+              </h2>
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-muted">{c.subtitle}</p>
+            </Reveal>
 
-            <a
-              href={`mailto:${EMAIL}`}
-              data-cursor-hover
-              className="group flex items-center gap-5 rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-nexus-green/50"
-            >
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-nexus-cyan/10 text-nexus-cyan">
-                <SiGmail size={22} />
-              </div>
-              <div>
-                <p className="font-mono text-xs text-ink-dim">{c.emailLabel}</p>
-                <p className="mt-1 font-display text-lg text-ink">{EMAIL}</p>
-              </div>
-            </a>
-
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor-hover
-              className="group flex items-center gap-5 rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-nexus-green/50"
-            >
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-nexus-purple/10 text-nexus-purple">
-                <FaGithub size={24} />
-              </div>
-              <div>
-                <p className="font-mono text-xs text-ink-dim">{c.githubLabel}</p>
-                <p className="mt-1 font-display text-lg text-ink">github.com/tobadprr-code</p>
-              </div>
-            </a>
-          </motion.div>
-
-          <motion.form
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            onSubmit={handleSubmit}
-            className="rounded-2xl border border-line bg-surface p-8"
-          >
-            {status === "sent" ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="relative flex h-full flex-col items-center justify-center gap-4 py-16 text-center"
-              >
-                {Array.from({ length: 10 }).map((_, i) => {
-                  const angle = (i / 10) * Math.PI * 2;
-                  const dist = 60 + (i % 3) * 14;
-                  const colors = ["#00ff9d", "#00d9ff", "#a855f7"];
-                  return (
-                    <motion.span
-                      key={i}
-                      initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                      animate={{
-                        opacity: 0,
-                        x: Math.cos(angle) * dist,
-                        y: Math.sin(angle) * dist,
-                        scale: 0,
-                      }}
-                      transition={{ duration: 0.9, ease: "easeOut" }}
-                      className="pointer-events-none absolute h-1.5 w-1.5 rounded-full"
-                      style={{ background: colors[i % colors.length] }}
-                    />
-                  );
-                })}
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 14 }}
+            <div className="mt-14 grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+              {/* Contacto directo */}
+              <Reveal className="flex flex-col gap-4">
+                <a
+                  href={buildWhatsAppUrl(t.whatsapp.defaultMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative flex items-center gap-5 overflow-hidden rounded-3xl bg-brand p-6 text-brand-ink transition-transform duration-300 ease-out hover:-translate-y-1"
                 >
-                  <CheckCircle2 size={40} className="text-nexus-green" />
-                </motion.div>
-                <p className="font-display text-xl text-ink">{c.successTitle}</p>
-                <p className="max-w-xs font-body text-sm text-ink-muted">{c.successText}</p>
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {/* Honeypot field: hidden from real users, bots often fill it */}
-                <input
-                  type="text"
-                  name="company_website"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
-                  aria-hidden="true"
-                />
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block font-mono text-xs text-ink-muted">
-                      {c.formName}
-                    </label>
-                    <input
-                      required
-                      name="name"
-                      type="text"
-                      placeholder={c.formNamePlaceholder}
-                      className="w-full rounded-xl border border-line bg-void px-4 py-3 font-body text-sm text-ink placeholder:text-ink-dim focus:border-nexus-green"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-2 block font-mono text-xs text-ink-muted">
-                      {c.formBusiness}
-                    </label>
-                    <input
-                      name="business"
-                      type="text"
-                      placeholder={c.formBusinessPlaceholder}
-                      className="w-full rounded-xl border border-line bg-void px-4 py-3 font-body text-sm text-ink placeholder:text-ink-dim focus:border-nexus-green"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="mb-2 block font-mono text-xs text-ink-muted">
-                    {c.formContact}
-                  </label>
-                  <input
-                    required
-                    name="contact"
-                    type="text"
-                    placeholder={c.formContactPlaceholder}
-                    className="w-full rounded-xl border border-line bg-void px-4 py-3 font-body text-sm text-ink placeholder:text-ink-dim focus:border-nexus-green"
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-ink/10">
+                    <FaWhatsapp size={28} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.14em] opacity-70">
+                      {c.whatsappLabel} · {c.whatsappHint}
+                    </span>
+                    <span className="mt-1 block text-[1.35rem] font-semibold tracking-[-0.02em]">{WHATSAPP_DISPLAY}</span>
+                  </span>
+                  <ArrowUpRight
+                    size={22}
+                    className="shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:translate-x-1"
+                    aria-hidden
                   />
-                </div>
-                <div>
-                  <label className="mb-2 block font-mono text-xs text-ink-muted">
-                    {c.formMessage}
-                  </label>
-                  <textarea
-                    required
-                    name="message"
-                    rows={4}
-                    placeholder={c.formMessagePlaceholder}
-                    className="w-full resize-none rounded-xl border border-line bg-void px-4 py-3 font-body text-sm text-ink placeholder:text-ink-dim focus:border-nexus-green"
-                  />
-                </div>
+                </a>
 
-                {status === "error" && (
-                  <div
-                    role="alert"
-                    aria-live="polite"
-                    className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300"
-                  >
-                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  data-cursor-hover
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-nexus-green to-nexus-cyan px-6 py-3.5 font-mono text-sm font-medium text-void btn-shine transition-transform hover:scale-[1.02] disabled:opacity-60"
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="group flex items-center gap-5 rounded-3xl border border-white/[0.08] bg-void/60 p-6 transition-colors duration-200 hover:border-brand/40"
                 >
-                  {status === "loading" ? c.formSending : c.formSubmit}
-                  {status !== "loading" && <Send size={15} />}
-                </button>
-              </div>
-            )}
-          </motion.form>
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/10 bg-surface-2 text-brand">
+                    <Mail size={24} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-dim">{c.emailLabel}</span>
+                    <span className="mt-1 block truncate text-lg font-medium text-ink">{EMAIL}</span>
+                  </span>
+                </a>
+
+                <div className="rounded-3xl border border-white/[0.08] bg-void/60 p-6">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-dim">{c.stepsTitle}</p>
+                  <ol className="mt-5 space-y-4">
+                    {c.steps.map((step, i) => (
+                      <li key={step} className="flex items-center gap-3.5 text-[15px] text-ink">
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand/15 font-mono text-[11px] font-medium text-brand">
+                          {i + 1}
+                        </span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </Reveal>
+
+              {/* Formulario */}
+              <Reveal delay={0.1}>
+                <form
+                  ref={formRef}
+                  onSubmit={handleSubmit}
+                  className="h-full rounded-3xl border border-white/[0.08] bg-void/60 p-6 sm:p-8"
+                >
+                  {status === "sent" ? (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="relative flex h-full min-h-[22rem] flex-col items-center justify-center gap-4 text-center"
+                    >
+                      {Array.from({ length: 12 }).map((_, i) => {
+                        const angle = (i / 12) * Math.PI * 2;
+                        const dist = 70 + (i % 3) * 18;
+                        return (
+                          <motion.span
+                            key={i}
+                            aria-hidden
+                            initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                            animate={{ opacity: 0, x: Math.cos(angle) * dist, y: Math.sin(angle) * dist, scale: 0 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            className="pointer-events-none absolute h-1.5 w-1.5 rounded-full"
+                            style={{ background: i % 2 ? "#b4ec00" : "#f3f5f0" }}
+                          />
+                        );
+                      })}
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: "spring", stiffness: 260, damping: 14 }}
+                      >
+                        <CheckCircle2 size={48} className="text-brand" aria-hidden />
+                      </motion.div>
+                      <p className="text-2xl font-semibold tracking-[-0.02em] text-ink">{c.successTitle}</p>
+                      <p className="max-w-xs text-ink-muted">{c.successText}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-5">
+                      <p className="text-xl font-semibold tracking-[-0.02em] text-ink">{c.formTitle}</p>
+
+                      {/* Honeypot: campo oculto que solo completan los bots */}
+                      <input
+                        type="text"
+                        name="company_website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                      />
+
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-ink-muted">
+                            {c.formName}
+                          </label>
+                          <input
+                            id="contact-name"
+                            name="name"
+                            type="text"
+                            required
+                            minLength={2}
+                            autoComplete="name"
+                            placeholder={c.formNamePlaceholder}
+                            className="field"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="contact-business" className="mb-2 block text-sm font-medium text-ink-muted">
+                            {c.formBusiness}
+                          </label>
+                          <input
+                            id="contact-business"
+                            name="business"
+                            type="text"
+                            autoComplete="organization"
+                            placeholder={c.formBusinessPlaceholder}
+                            className="field"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="contact-contact" className="mb-2 block text-sm font-medium text-ink-muted">
+                          {c.formContact}
+                        </label>
+                        <input
+                          id="contact-contact"
+                          name="contact"
+                          type="text"
+                          required
+                          placeholder={c.formContactPlaceholder}
+                          className="field"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-ink-muted">
+                          {c.formMessage}
+                        </label>
+                        <textarea
+                          id="contact-message"
+                          name="message"
+                          required
+                          minLength={5}
+                          rows={4}
+                          placeholder={c.formMessagePlaceholder}
+                          className="field resize-none"
+                        />
+                      </div>
+
+                      {status === "error" ? (
+                        <div
+                          role="alert"
+                          className="flex items-start gap-2.5 rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+                        >
+                          <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden />
+                          <span>{c.errorText}</span>
+                        </div>
+                      ) : null}
+
+                      <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+                        <button type="submit" disabled={status === "loading"} className="btn btn-primary flex-1 disabled:opacity-60">
+                          {status === "loading" ? c.formSending : c.formSubmit}
+                          {status === "loading" ? null : <Send size={16} aria-hidden />}
+                        </button>
+                        <button type="button" onClick={sendViaWhatsApp} className="btn btn-secondary flex-1">
+                          <FaWhatsapp size={18} className="text-brand" aria-hidden />
+                          {c.formWhatsapp}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </form>
+              </Reveal>
+            </div>
+          </div>
         </div>
       </div>
     </section>

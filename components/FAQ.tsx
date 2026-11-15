@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { Plus } from "lucide-react";
-import SectionTag from "./SectionTag";
+import { FaWhatsapp } from "react-icons/fa";
+import { cn } from "@/lib/cn";
+import { SECTIONS, buildWhatsAppUrl } from "@/lib/constants";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { Reveal, Stagger, StaggerItem } from "./ui/Reveal";
+import SectionHeading from "./ui/SectionHeading";
 
 export default function FAQ() {
   const { t } = useLanguage();
@@ -12,69 +16,75 @@ export default function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="preguntas" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-4xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          className="mb-14 max-w-2xl"
-        >
-          <SectionTag>{f.tag}</SectionTag>
-          <h2 className="text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-            {f.heading}
-          </h2>
-        </motion.div>
+    <section id={SECTIONS.faq} className="relative py-24 sm:py-32">
+      <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+          <SectionHeading tag={f.tag} title={f.heading} subtitle={f.subtitle} />
+          <Reveal delay={0.2} className="mt-8">
+            <a
+              href={buildWhatsAppUrl(t.whatsapp.defaultMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              <FaWhatsapp size={18} className="text-brand" aria-hidden />
+              {f.cta}
+            </a>
+          </Reveal>
+        </div>
 
-        <div className="space-y-3">
+        <Stagger className="lg:col-span-7" gap={0.06}>
           {f.items.map((item, i) => {
             const isOpen = open === i;
+            const panelId = `faq-panel-${i}`;
             return (
-              <motion.div
-                key={item.q}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="overflow-hidden rounded-2xl border border-line bg-surface"
-              >
-                <button
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  data-cursor-hover
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-                >
-                  <span className="font-display text-base font-medium text-ink sm:text-lg">
-                    {item.q}
-                  </span>
-                  <motion.span
-                    animate={{ rotate: isOpen ? 45 : 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-nexus-green"
+              <StaggerItem key={item.q} className="border-b border-white/[0.08] first:border-t">
+                <h3>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    className="group flex w-full items-center justify-between gap-6 py-6 text-left"
                   >
-                    <Plus size={15} />
-                  </motion.span>
-                </button>
+                    <span
+                      className={cn(
+                        "text-lg font-medium tracking-[-0.015em] transition-colors duration-200 sm:text-xl",
+                        isOpen ? "text-ink" : "text-ink-muted group-hover:text-ink",
+                      )}
+                    >
+                      {item.q}
+                    </span>
+                    <span
+                      className={cn(
+                        "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all duration-300 ease-out",
+                        isOpen
+                          ? "rotate-45 border-brand bg-brand text-brand-ink"
+                          : "border-white/[0.12] text-ink-muted group-hover:border-brand/60 group-hover:text-brand",
+                      )}
+                    >
+                      <Plus size={16} aria-hidden />
+                    </span>
+                  </button>
+                </h3>
                 <AnimatePresence initial={false}>
-                  {isOpen && (
+                  {isOpen ? (
                     <motion.div
+                      id={panelId}
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="px-6 pb-5 font-body text-sm leading-relaxed text-ink-muted">
-                        {item.a}
-                      </p>
+                      <p className="max-w-2xl pb-7 pr-10 text-[16px] leading-relaxed text-ink-muted">{item.a}</p>
                     </motion.div>
-                  )}
+                  ) : null}
                 </AnimatePresence>
-              </motion.div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

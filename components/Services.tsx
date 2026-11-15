@@ -1,102 +1,124 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
-  LayoutDashboard,
-  Globe,
-  MessageSquareCode,
-  BrainCircuit,
   BarChart3,
+  BrainCircuit,
+  Globe,
+  LayoutDashboard,
+  MessageSquareText,
   Smartphone,
+  type LucideIcon,
 } from "lucide-react";
-import SectionTag from "./SectionTag";
-import TiltCard from "./TiltCard";
+import { cn } from "@/lib/cn";
+import { SECTIONS } from "@/lib/constants";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { AIVisual, AppVisual, BrowserVisual, ChartVisual, FlowVisual, PanelVisual } from "./ServiceVisuals";
+import InView from "./ui/InView";
+import { Stagger, StaggerItem } from "./ui/Reveal";
+import SectionHeading from "./ui/SectionHeading";
+import { spotlightMove } from "./ui/spotlight";
 
-const ICONS = [LayoutDashboard, Globe, MessageSquareCode, BrainCircuit, BarChart3, Smartphone];
-const ACCENTS = ["green", "cyan", "purple", "purple", "green", "cyan"] as const;
+// Mismo orden que `services.items` en los archivos de idioma.
+const ICONS: LucideIcon[] = [LayoutDashboard, Globe, MessageSquareText, BrainCircuit, BarChart3, Smartphone];
 
-const ACCENT_MAP = {
-  green: {
-    text: "text-nexus-green",
-    border: "hover:border-nexus-green/50",
-    glow: "hover:shadow-glow",
-    blob: "group-hover:bg-nexus-green/10",
-  },
-  cyan: {
-    text: "text-nexus-cyan",
-    border: "hover:border-nexus-cyan/50",
-    glow: "hover:shadow-glow-cyan",
-    blob: "group-hover:bg-nexus-cyan/10",
-  },
-  purple: {
-    text: "text-nexus-purple",
-    border: "hover:border-nexus-purple/50",
-    glow: "hover:shadow-[0_0_40px_-10px_rgba(168,85,247,0.4)]",
-    blob: "group-hover:bg-nexus-purple/10",
-  },
-};
+function CardHeader({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
+  return (
+    <div className="relative z-[1]">
+      <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-void text-brand">
+        <Icon size={20} strokeWidth={1.8} aria-hidden />
+      </span>
+      <h3 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-ink">{title}</h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{text}</p>
+    </div>
+  );
+}
+
+function BentoCard({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <article
+      onPointerMove={spotlightMove}
+      className={cn("spotlight card group relative flex h-full flex-col overflow-hidden p-6 sm:p-7", className)}
+    >
+      {children}
+    </article>
+  );
+}
 
 export default function Services() {
   const { t } = useLanguage();
   const s = t.services;
+  const [systems, web, whatsapp, ai, dashboards, apps] = s.items;
 
   return (
-    <section id="servicios" className="relative overflow-hidden py-24 sm:py-32">
-      <div
-        className="pointer-events-none absolute right-[8%] top-10 h-[280px] w-[280px] rounded-full bg-nexus-cyan/[0.05] blur-[110px]"
-        aria-hidden
-      />
-      <div className="relative mx-auto max-w-7xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
-          className="mb-16 max-w-2xl"
-        >
-          <SectionTag>{s.tag}</SectionTag>
-          <h2 className="text-balance font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
-            {s.heading}
-          </h2>
-        </motion.div>
+    <section id={SECTIONS.services} className="relative py-24 sm:py-32">
+      <div className="container-x">
+        <SectionHeading tag={s.tag} title={s.heading} subtitle={s.subtitle} />
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {s.items.map((service, i) => {
-            const Icon = ICONS[i % ICONS.length];
-            const accent = ACCENT_MAP[ACCENTS[i % ACCENTS.length]];
-            return (
-              <motion.div
-                key={service.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: (i % 3) * 0.1 }}
-              >
-                <TiltCard
-                  className={`group h-full overflow-hidden rounded-2xl border border-line bg-surface p-7 transition-all hover:-translate-y-1.5 ${accent.border} ${accent.glow}`}
-                  data-cursor-hover
-                >
-                  <div
-                    className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-transparent blur-2xl transition-colors duration-500 ${accent.blob}`}
-                    aria-hidden
-                  />
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-void ${accent.text}`}
-                  >
-                    <Icon size={22} strokeWidth={1.8} />
-                  </div>
-                  <h3 className="mt-6 font-display text-xl font-medium text-ink">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2.5 font-body text-sm leading-relaxed text-ink-muted">
-                    {service.text}
-                  </p>
-                </TiltCard>
-              </motion.div>
-            );
-          })}
-        </div>
+        <InView>
+          <Stagger className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6" gap={0.07}>
+            {/* Automatizaciones con WhatsApp — tarjeta principal */}
+            <StaggerItem className="md:col-span-2 lg:col-span-4">
+              <BentoCard className="lg:flex-row lg:items-center lg:gap-6">
+                <div className="lg:w-[42%] lg:shrink-0">
+                  <CardHeader icon={ICONS[2]} title={whatsapp.title} text={whatsapp.text} />
+                </div>
+                <div className="relative z-[1] mt-9 flex-1 pb-5 lg:mt-0 lg:pb-3">
+                  <FlowVisual copy={s.visuals.flow} />
+                </div>
+              </BentoCard>
+            </StaggerItem>
+
+            {/* Sistemas de gestión — tarjeta alta */}
+            <StaggerItem className="lg:col-span-2 lg:row-span-2">
+              <BentoCard>
+                <CardHeader icon={ICONS[0]} title={systems.title} text={systems.text} />
+                <div className="relative z-[1] mt-7 lg:mt-auto lg:pt-7">
+                  <PanelVisual copy={s.visuals.panel} />
+                </div>
+              </BentoCard>
+            </StaggerItem>
+
+            {/* Páginas web */}
+            <StaggerItem className="lg:col-span-2">
+              <BentoCard className="!pb-0">
+                <CardHeader icon={ICONS[1]} title={web.title} text={web.text} />
+                <div className="relative z-[1] mt-7 flex-1">
+                  <BrowserVisual />
+                </div>
+              </BentoCard>
+            </StaggerItem>
+
+            {/* IA */}
+            <StaggerItem className="lg:col-span-2">
+              <BentoCard>
+                <CardHeader icon={ICONS[3]} title={ai.title} text={ai.text} />
+                <div className="relative z-[1] mt-7 min-h-[7.5rem]">
+                  <AIVisual copy={s.visuals.ai} />
+                </div>
+              </BentoCard>
+            </StaggerItem>
+
+            {/* Dashboards */}
+            <StaggerItem className="lg:col-span-3">
+              <BentoCard>
+                <CardHeader icon={ICONS[4]} title={dashboards.title} text={dashboards.text} />
+                <div className="relative z-[1] mt-7">
+                  <ChartVisual copy={s.visuals.chart} />
+                </div>
+              </BentoCard>
+            </StaggerItem>
+
+            {/* Apps */}
+            <StaggerItem className="md:col-span-2 lg:col-span-3">
+              <BentoCard className="!pb-0">
+                <CardHeader icon={ICONS[5]} title={apps.title} text={apps.text} />
+                <div className="relative z-[1] mt-7 flex-1">
+                  <AppVisual copy={s.visuals.app} />
+                </div>
+              </BentoCard>
+            </StaggerItem>
+          </Stagger>
+        </InView>
       </div>
     </section>
   );

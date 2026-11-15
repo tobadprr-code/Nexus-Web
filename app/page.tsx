@@ -1,37 +1,34 @@
-import Navbar from "@/components/Navbar";
-import ScrollProgress from "@/components/ScrollProgress";
-import LoadingScreen from "@/components/LoadingScreen";
-import Hero from "@/components/Hero";
-import BusinessMatch from "@/components/BusinessMatch";
 import About from "@/components/About";
-import Services from "@/components/Services";
-import Projects from "@/components/Projects";
-import Process from "@/components/Process";
-import Team from "@/components/Team";
-import TechStack from "@/components/TechStack";
-import FAQ from "@/components/FAQ";
+import Compare from "@/components/Compare";
 import Contact from "@/components/Contact";
+import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
+import Hero from "@/components/Hero";
+import IndustriesMarquee from "@/components/IndustriesMarquee";
+import Navbar from "@/components/Navbar";
+import Process from "@/components/Process";
+import Projects from "@/components/Projects";
+import ScrollProgress from "@/components/ScrollProgress";
+import Services from "@/components/Services";
+import TechStrip from "@/components/TechStrip";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 
+// Orden de la página: promesa → problema → qué hacemos → prueba (proyectos)
+// → cómo trabajamos → quién está detrás → dudas → contacto.
 export default function Home() {
   return (
     <>
-      <a href="#main-content" className="skip-link">
-        Saltar al contenido principal
-      </a>
-      <LoadingScreen />
       <ScrollProgress />
       <Navbar />
       <main id="main-content">
         <Hero />
-        <BusinessMatch />
-        <About />
+        <IndustriesMarquee />
+        <Compare />
         <Services />
         <Projects />
         <Process />
-        <Team />
-        <TechStack />
+        <TechStrip />
+        <About />
         <FAQ />
         <Contact />
       </main>
