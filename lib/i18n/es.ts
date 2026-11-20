@@ -236,15 +236,15 @@ export const es: Translations = {
         category: "Remisería · Triple Frontera",
         status: "Completado",
         description:
-          "Sitio para una remisería con calculadora inteligente de viajes, pedidos directos por WhatsApp y contenido trilingüe (ES / PT / EN) pensado para el movimiento diario de la Triple Frontera.",
+          "Sitio trilingüe para una remisería de Puerto Iguazú: servicios, excursiones y un armador de paquetes, con cada pedido directo a WhatsApp y el mensaje ya escrito.",
         longDescription:
-          "Sitio para una remisería de la Triple Frontera, donde conviven pasajeros de Argentina, Brasil y Paraguay. El eje del proyecto fue una calculadora de viajes que estima precio y tiempo al instante, y un pedido que termina directo en WhatsApp, sin pasos intermedios.",
-        highlights: ["Calculadora de tarifas al instante", "Pedido directo por WhatsApp", "Contenido en ES / PT / EN", "100% optimizado para mobile"],
+          "Rediseño completo del sitio de una remisería de Puerto Iguazú, donde viajan pasajeros de Argentina, Brasil y Paraguay. Lo rehicimos en Next.js con una URL por idioma para que Google encuentre las tres versiones, y cada servicio, excursión o paquete termina en WhatsApp con el pedido ya armado.",
+        highlights: ["Pedido por WhatsApp con el mensaje ya escrito", "Armador de paquetes de excursiones", "Una URL por idioma: ES / PT / EN", "100% optimizado para mobile"],
         process: [
-          "Relevamos los recorridos y tarifas más frecuentes, como Wanda → Puerto Iguazú.",
-          "Armamos una calculadora que estima precio y duración según origen y destino.",
-          "Integramos el pedido final directo a WhatsApp, sin formularios largos.",
-          "Tradujimos y adaptamos todo el contenido a español, portugués e inglés.",
+          "Auditamos el sitio anterior y recortamos todo lo que no ayudaba a reservar.",
+          "Lo rehicimos en Next.js con una URL por idioma (/, /pt y /en) para que Google indexe las tres versiones.",
+          "Cada servicio y excursión abre WhatsApp con el pedido ya escrito, y sumamos un armador de paquetes.",
+          "Optimizamos las imágenes de 15 MB a 3,3 MB para que cargue rápido en el celular.",
         ],
       },
     ],

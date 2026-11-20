@@ -234,15 +234,15 @@ export const pt: Translations = {
         category: "Transporte · Tríplice Fronteira",
         status: "Concluído",
         description:
-          "Site para uma empresa de transporte com calculadora inteligente de viagens, pedidos diretos pelo WhatsApp e conteúdo trilíngue (ES / PT / EN) pensado para o movimento diário da Tríplice Fronteira.",
+          "Site trilíngue para uma empresa de transporte de Puerto Iguazú: serviços, passeios e um montador de pacotes, com cada pedido direto no WhatsApp e a mensagem já escrita.",
         longDescription:
-          "Site para uma empresa de transporte da Tríplice Fronteira, onde convivem passageiros da Argentina, do Brasil e do Paraguai. O eixo do projeto foi uma calculadora de viagens que estima preço e tempo na hora, e um pedido que termina direto no WhatsApp, sem etapas intermediárias.",
-        highlights: ["Calculadora de tarifas instantânea", "Pedido direto pelo WhatsApp", "Conteúdo em ES / PT / EN", "100% otimizado para celular"],
+          "Redesenho completo do site de uma empresa de transporte de Puerto Iguazú, por onde passam passageiros da Argentina, do Brasil e do Paraguai. Refizemos em Next.js com uma URL por idioma para o Google encontrar as três versões, e cada serviço, passeio ou pacote termina no WhatsApp com o pedido já montado.",
+        highlights: ["Pedido pelo WhatsApp com a mensagem já escrita", "Montador de pacotes de passeios", "Uma URL por idioma: ES / PT / EN", "100% otimizado para celular"],
         process: [
-          "Mapeamos os trajetos e tarifas mais frequentes, como Wanda → Puerto Iguazú.",
-          "Montamos uma calculadora que estima preço e duração conforme origem e destino.",
-          "Integramos o pedido final direto no WhatsApp, sem formulários longos.",
-          "Traduzimos e adaptamos todo o conteúdo para espanhol, português e inglês.",
+          "Auditamos o site anterior e cortamos tudo o que não ajudava a reservar.",
+          "Refizemos em Next.js com uma URL por idioma (/, /pt e /en) para o Google indexar as três versões.",
+          "Cada serviço e passeio abre o WhatsApp com o pedido já escrito, e adicionamos um montador de pacotes.",
+          "Otimizamos as imagens de 15 MB para 3,3 MB para carregar rápido no celular.",
         ],
       },
     ],

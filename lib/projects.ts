@@ -72,10 +72,10 @@ export const WEBS_META: ProjectMeta[] = [
   {
     icon: Car,
     tone: "live",
-    tech: ["HTML/CSS", "JavaScript", "WhatsApp API", "Trilingüe"],
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Motion", "WhatsApp"],
     link: "https://www.yasitravel.com/",
     frameLabel: "yasitravel.com",
-    cover: { src: "/screenshots/yasi-travel-tall.webp", width: 1200, height: 2667, pan: true },
+    cover: { src: "/screenshots/yasi-travel-tall.webp", width: 1200, height: 2558, pan: true },
     mobile: "/screenshots/yasi-travel-mobile.webp",
     gallery: ["/screenshots/yasi-travel-hero.webp"],
   },

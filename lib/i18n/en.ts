@@ -234,15 +234,15 @@ export const en: Translations = {
         category: "Car service · Triple Frontier",
         status: "Completed",
         description:
-          "A site for a car service with a smart fare calculator, direct WhatsApp ordering and trilingual content (ES / PT / EN) built for daily traffic at the Triple Frontier.",
+          "A trilingual site for a car service in Puerto Iguazú: services, excursions and a package builder, with every order going straight to WhatsApp with the message already written.",
         longDescription:
-          "A site for a car service at the Triple Frontier, where passengers from Argentina, Brazil and Paraguay all pass through. The core of the project was a fare calculator that estimates price and time instantly, and an order that goes straight to WhatsApp, with no intermediate steps.",
-        highlights: ["Instant fare calculator", "Direct WhatsApp ordering", "Content in ES / PT / EN", "100% mobile-optimized"],
+          "A full redesign of the site for a car service in Puerto Iguazú, where passengers from Argentina, Brazil and Paraguay travel every day. We rebuilt it in Next.js with one URL per language so Google can find all three versions, and every service, excursion or package ends in WhatsApp with the order ready to send.",
+        highlights: ["WhatsApp orders with the message pre-written", "Excursion package builder", "One URL per language: ES / PT / EN", "100% mobile-optimized"],
         process: [
-          "We mapped the most frequent routes and fares, like Wanda → Puerto Iguazú.",
-          "We built a calculator that estimates price and duration based on origin and destination.",
-          "We integrated the final order straight into WhatsApp, no long forms.",
-          "We translated and adapted all content into Spanish, Portuguese and English.",
+          "We audited the previous site and cut everything that didn't help people book.",
+          "We rebuilt it in Next.js with one URL per language (/, /pt and /en) so Google indexes all three versions.",
+          "Every service and excursion opens WhatsApp with the order already written, and we added a package builder.",
+          "We optimized the images from 15 MB down to 3.3 MB so it loads fast on phones.",
         ],
       },
     ],
