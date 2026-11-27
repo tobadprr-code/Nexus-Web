@@ -30,13 +30,13 @@ export default function About() {
           <Reveal className="lg:sticky lg:top-28 lg:col-span-5" y={30}>
             <div className="relative mx-auto max-w-sm lg:max-w-none">
               <SlashMark className="absolute -left-5 -top-6 h-12 w-auto text-brand/80 sm:-left-8" />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] border border-white/10 bg-surface">
+              <div className="relative aspect-[1159/1358] overflow-hidden rounded-[28px] border border-white/10 bg-surface">
                 <Image
-                  src="/team/tobias.jpg"
-                  alt="Tobias Britez"
+                  src="/team/tobias-nexus.webp"
+                  alt="Tobias Britez, fundador de NEXUS Dev"
                   fill
                   sizes="(min-width: 1024px) 460px, 90vw"
-                  className="object-cover object-[50%_18%]"
+                  className="object-cover"
                 />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
