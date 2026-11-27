@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#075e54">
+<title>Recepcionista IA · Demo NEXUS Dev</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root{--bar:#075e54;--bg:#efeae2;--in:#fff;--out:#d9fdd3;--ink:#111b21;--sub:#667781;--chip:#fff;--accent:#00a884}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font:15px/1.38 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#d1d7db;display:flex;justify-content:center}
+  .app{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+  .top{background:var(--bar);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 10px;padding-top:max(10px,env(safe-area-inset-top))}
+  .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1f8a5b,#0b4f3c);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+  .who{flex:1;min-width:0}
+  .who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who small{opacity:.85;font-size:12.5px}
+  .langs{display:flex;gap:4px}
+  .langs button{background:rgba(255,255,255,.14);border:0;color:#fff;font-weight:600;font-size:12px;padding:6px 8px;border-radius:14px}
+  .langs button.on{background:#fff;color:var(--bar)}
+  .menu{background:none;border:0;color:#fff;font-size:22px;padding:4px 6px}
+  .demo{background:#fff8c5;color:#5c4a00;font-size:12px;text-align:center;padding:5px 10px}
+  .chat{flex:1;overflow-y:auto;padding:10px 10px 4px;background-color:var(--bg);background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:18px 18px}
+  .day{align-self:center;margin:6px auto 10px;background:#fff;color:var(--sub);font-size:12px;padding:4px 10px;border-radius:8px;width:max-content;box-shadow:0 1px .5px rgba(0,0,0,.13)}
+  .msg{max-width:84%;padding:6px 8px 4px 9px;border-radius:8px;margin:3px 0;box-shadow:0 1px .5px rgba(0,0,0,.13);white-space:pre-wrap;word-wrap:break-word;position:relative;animation:pop .18s ease-out}
+  .msg.in{background:var(--in);border-top-left-radius:0}
+  .msg.out{background:var(--out);margin-left:auto;border-top-right-radius:0}
+  .msg .t{float:right;font-size:11px;color:var(--sub);margin:6px 0 -2px 10px}
+  .msg.out .t::after{content:" ✓✓";color:#53bdeb}
+  .msg b{font-weight:600}
+  .card{background:#fff;border-radius:8px;overflow:hidden;max-width:84%;margin:3px 0;box-shadow:0 1px .5px rgba(0,0,0,.13);animation:pop .18s ease-out}
+  .card .hd{background:linear-gradient(135deg,#0f6b4f,#2aa876);color:#fff;padding:12px;font-weight:600}
+  .card .bd{padding:8px 10px;font-size:14px}
+  .card .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #eee}
+  .card .row:last-child{border:0}
+  .typing{display:inline-flex;gap:4px;padding:10px 12px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#9aa5ab;animation:bl 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none;background:var(--chip);border:1px solid #d0d7db;color:#027eb5;border-radius:16px;padding:7px 12px;font-size:13.5px}
+  .bar{display:flex;gap:6px;align-items:flex-end;padding:6px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .bar textarea{flex:1;resize:none;border:0;border-radius:22px;padding:11px 16px;font:inherit;max-height:110px;outline:none;background:#fff}
+  .bar button{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;flex:none}
+  .sheet{position:absolute;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:5}
+  .sheet.open{display:flex}
+  .sheet .in{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .sheet h3{font-size:16px;margin-bottom:8px}
+  .sheet p{font-size:13.5px;color:#444;margin-bottom:10px}
+  .sheet button{display:block;width:100%;text-align:left;border:0;background:#f0f2f5;border-radius:10px;padding:12px;margin:6px 0;font:inherit}
+  .sheet small{display:block;color:var(--sub);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="av">A</div>
+    <div class="who"><b id="hname">Hotel Arasá</b><small id="status">en línea</small></div>
+    <div class="langs" id="langs"><button data-l="es" class="on">ES</button><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+    <button class="menu" id="menuBtn" aria-label="Menú">⋮</button>
+  </header>
+  <div class="demo" id="demoNote"></div>
+  <main class="chat" id="chat"></main>
+  <div class="chips" id="chips"></div>
+  <form class="bar" id="form">
+    <textarea id="txt" rows="1" placeholder="Mensaje"></textarea>
+    <button type="submit" aria-label="Enviar">➤</button>
+  </form>
+  <div class="sheet" id="sheet"><div class="in">
+    <h3>Demo · NEXUS Dev</h3>
+    <p id="sheetTxt"></p>
+    <button data-a="auto-es">▶ Conversación automática (Español)</button>
+    <button data-a="auto-pt">▶ Conversa automática (Português)</button>
+    <button data-a="auto-en">▶ Automatic chat (English)</button>
+    <button data-a="reset">↺ Reiniciar chat</button>
+    <button data-a="close">Cerrar</button>
+    <small>Funciona sin internet una vez abierta. NEXUS Dev · Wanda, Misiones</small>
+  </div></div>
+</div>
+<script>
+"use strict";
+/* ===== Hotel FICTICIO de ejemplo. Tarifas de muestra, no reales. ===== */
+const H = {
+  name: "Hotel Arasá", checkIn: "14:00", checkOut: "10:00", depositPct: 30, alias: "arasa.hotel.demo",
+  rooms: [
+    { cap: 2, price: 85000, name: { es: "Doble Estándar", pt: "Duplo Standard", en: "Standard Double" } },
+    { cap: 3, price: 110000, name: { es: "Superior Vista Jardín", pt: "Superior Vista Jardim", en: "Superior Garden View" } },
+    { cap: 4, price: 145000, name: { es: "Familiar (2 ambientes)", pt: "Família (2 ambientes)", en: "Family (2 rooms)" } },
+    { cap: 2, price: 180000, name: { es: "Suite Selva con hidromasaje", pt: "Suíte Selva com hidromassagem", en: "Jungle Suite with jacuzzi" } },
+  ],
+};
+
+const T = {
+  es: {
+    status: "en línea", typing: "escribiendo…", ph: "Mensaje",
+    note: "DEMO · Hotel ficticio de ejemplo · tarifas de muestra",
+    sheet: "Recepcionista automático por WhatsApp para hoteles. Este hotel y sus precios son ficticios, de ejemplo. En la versión real responde con la información y la disponibilidad de tu hotel.",
+    hi: "¡Hola! 👋 Soy el asistente virtual del *Hotel Arasá* en Puerto Iguazú. Te respondo al instante, las 24 h.\n\n¿En qué te ayudo? Puedo ver *disponibilidad*, pasarte *precios*, info de *check-in*, *cómo llegar* y *excursiones*.",
+    chips: ["Disponibilidad", "Precios", "Check-in", "Cómo llegar", "Excursiones", "Reservar"],
+    askDates: "¡Dale! ¿Para qué fechas y cuántas personas? 📅\nEj: *del 12 al 15 de diciembre, 2 personas*",
+    askPeople: "Perfecto, del {a} al {b} ({n} noches). ¿Cuántas personas son?",
+    avail: "✅ ¡Hay lugar del {a} al {b}! Son *{n} noches* para *{p} persona(s)*. Opciones:",
+    nightW: "noche", totalW: "total", sampleW: "Tarifas de ejemplo · desayuno incluido",
+    pickRoom: "¿Cuál te gusta? Tocá una opción o escribime el nombre de la habitación.",
+    tooMany: "Para {p} personas te conviene combinar habitaciones. Te paso con recepción para armarlo 🙌",
+    prices: "💲 *Tarifas por noche* (ejemplo, desayuno incluido):",
+    pricesEnd: "¿Te fijo disponibilidad para tus fechas?",
+    checkin: "🕑 *Check-in:* desde las 14:00\n🕙 *Check-out:* hasta las 10:00\n\nSi llegás antes, te guardamos el equipaje sin cargo. Late check-out según disponibilidad. Hay wifi, estacionamiento y pileta.",
+    howto: "📍 Estamos en Puerto Iguazú, Misiones.\n\n✈️ *Desde el aeropuerto (IGR):* unos 20 min en auto. Te podemos coordinar un traslado.\n🚌 *Desde la terminal de ómnibus:* unos 5 min.\n🌊 *A Cataratas (lado argentino):* unos 20 min.\n\n(Ubicación de ejemplo: en la versión real te mando el pin de Google Maps).",
+    tours: "🌿 *Excursiones que te reservamos desde el hotel:*\n\n1. Cataratas lado argentino\n2. Cataratas lado brasileño (con DNI o pasaporte)\n3. Paseo en lancha bajo los saltos\n4. Hito Tres Fronteras al atardecer\n5. Güirá Oga, refugio de fauna\n\nDecime cuál te interesa y te paso horarios y precio del día.",
+    tourOk: "¡Buenísimo! Le paso tu consulta a recepción para confirmarte horario y precio del día. 🙌",
+    askName: "Excelente elección: *{r}*. Para dejarla reservada, ¿a nombre de quién?",
+    deposit: "¡Listo, {name}! 🎉 Te armé la pre-reserva:",
+    depositEnd: "Para confirmarla te pido una *seña del 30%*: *{d}*.\n\n💳 Transferencia al alias *arasa.hotel.demo* o link de pago.\nCuando la mandes, enviame el comprobante por acá y te confirmo al toque. El resto se abona al hacer el check-in.",
+    receipt: "¡Recibido! 🙌 Tu reserva queda *confirmada*. Te escribimos un día antes con las indicaciones para llegar. ¡Te esperamos en Iguazú! 🌿",
+    human: "Te paso con una persona de recepción 👩‍💼 En la versión real, el sistema avisa al encargado al instante con el resumen de la charla.",
+    thanks: "¡De nada! Cualquier cosa, escribime. 😊",
+    fallback: "Disculpá, no te entendí bien 🙏 Puedo ayudarte con estas consultas:",
+    reserveNoDates: "¡Genial! Primero, ¿para qué fechas y cuántas personas?",
+    nights: "noches", dep: "Seña 30%", room: "Habitación", dates: "Fechas", guests: "Personas", total: "Total",
+    months: ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],
+    auto: ["Hola! Tienen lugar del 12 al 15 de diciembre para 2 personas?", "#pick1", "Martín Gómez", "Cómo llego desde el aeropuerto?", "Y qué excursiones tienen?", "Listo, ya mandé la seña"],
+  },
+  pt: {
+    status: "online", typing: "digitando…", ph: "Mensagem",
+    note: "DEMO · Hotel fictício de exemplo · tarifas de amostra",
+    sheet: "Recepcionista automático no WhatsApp para hotéis. Este hotel e os preços são fictícios, de exemplo.",
+    hi: "Olá! 👋 Sou o assistente virtual do *Hotel Arasá* em Puerto Iguazú. Respondo na hora, 24 h por dia.\n\nPosso ver *disponibilidade*, passar *preços*, *check-in*, *como chegar* e *passeios*.",
+    chips: ["Disponibilidade", "Preços", "Check-in", "Como chegar", "Passeios", "Reservar"],
+    askDates: "Claro! Para quais datas e quantas pessoas? 📅\nEx: *de 12 a 15 de dezembro, 2 pessoas*",
+    askPeople: "Perfeito, de {a} a {b} ({n} noites). Quantas pessoas?",
+    avail: "✅ Temos vaga de {a} a {b}! São *{n} noites* para *{p} pessoa(s)*. Opções:",
+    nightW: "noite", totalW: "total", sampleW: "Tarifas de exemplo em pesos argentinos · café da manhã incluído",
+    pickRoom: "Qual você prefere? Toque numa opção.",
+    tooMany: "Para {p} pessoas o ideal é combinar quartos. Vou passar para a recepção 🙌",
+    prices: "💲 *Diárias* (exemplo, em pesos argentinos, café incluído):",
+    pricesEnd: "Quer que eu veja disponibilidade para suas datas?",
+    checkin: "🕑 *Check-in:* a partir das 14h\n🕙 *Check-out:* até as 10h\n\nSe chegar antes, guardamos sua bagagem sem custo. Temos wifi, estacionamento e piscina.",
+    howto: "📍 Estamos em Puerto Iguazú, Argentina.\n\n✈️ *Do aeroporto IGR:* uns 20 min de carro (podemos combinar transfer).\n🇧🇷 *De Foz do Iguaçu:* uns 25 min pela Ponte Tancredo Neves, leve documento.\n🌊 *Até as Cataratas (lado argentino):* uns 20 min.",
+    tours: "🌿 *Passeios que reservamos para você:*\n\n1. Cataratas lado argentino\n2. Cataratas lado brasileiro\n3. Passeio de barco sob as quedas\n4. Marco das Três Fronteiras ao pôr do sol\n5. Güirá Oga, refúgio de fauna\n\nQual te interessa?",
+    tourOk: "Ótimo! Vou passar para a recepção confirmar horário e preço do dia. 🙌",
+    askName: "Ótima escolha: *{r}*. Em nome de quem faço a reserva?",
+    deposit: "Pronto, {name}! 🎉 Sua pré-reserva:",
+    depositEnd: "Para confirmar, peço um *sinal de 30%*: *{d}*.\n\n💳 Transferência ou link de pagamento (aceitamos Pix via link). Envie o comprovante por aqui e confirmo na hora. O restante é pago no check-in.",
+    receipt: "Recebido! 🙌 Sua reserva está *confirmada*. Escrevemos um dia antes com as instruções. Te esperamos em Iguazú! 🌿",
+    human: "Vou te passar para uma pessoa da recepção 👩‍💼",
+    thanks: "Por nada! Qualquer coisa, me chama. 😊",
+    fallback: "Desculpe, não entendi bem 🙏 Posso ajudar com:",
+    reserveNoDates: "Ótimo! Primeiro, para quais datas e quantas pessoas?",
+    nights: "noites", dep: "Sinal 30%", room: "Quarto", dates: "Datas", guests: "Pessoas", total: "Total",
+    months: ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],
+    auto: ["Olá! Vocês têm quarto de 20 a 23 de janeiro para 3 pessoas?", "#pick1", "Ana Souza", "Como chego vindo de Foz do Iguaçu?", "Quais passeios vocês oferecem?", "Pronto, enviei o comprovante"],
+  },
+  en: {
+    status: "online", typing: "typing…", ph: "Message",
+    note: "DEMO · Fictional sample hotel · sample rates",
+    sheet: "Automated WhatsApp receptionist for hotels. This hotel and its prices are fictional samples.",
+    hi: "Hi there! 👋 I'm the virtual assistant of *Hotel Arasá* in Puerto Iguazú. I reply instantly, 24/7.\n\nI can check *availability*, share *rates*, *check-in* info, *how to get here* and *tours*.",
+    chips: ["Availability", "Rates", "Check-in", "Getting here", "Tours", "Book"],
+    askDates: "Sure! Which dates and how many guests? 📅\nE.g. *December 12 to 15, 2 guests*",
+    askPeople: "Great, {a} to {b} ({n} nights). How many guests?",
+    avail: "✅ We have rooms from {a} to {b}! That's *{n} nights* for *{p} guest(s)*. Options:",
+    nightW: "night", totalW: "total", sampleW: "Sample rates in Argentine pesos · breakfast included",
+    pickRoom: "Which one do you like? Tap an option.",
+    tooMany: "For {p} guests we'd combine rooms. Let me pass you to the front desk 🙌",
+    prices: "💲 *Nightly rates* (sample, in Argentine pesos, breakfast included):",
+    pricesEnd: "Want me to check availability for your dates?",
+    checkin: "🕑 *Check-in:* from 2:00 pm\n🕙 *Check-out:* until 10:00 am\n\nEarly arrival? We'll store your luggage for free. Wifi, parking and pool available.",
+    howto: "📍 We're in Puerto Iguazú, Argentina.\n\n✈️ *From IGR airport:* about 20 min by car (we can arrange a transfer).\n🚌 *From the bus terminal:* about 5 min.\n🌊 *To the Falls (Argentine side):* about 20 min.",
+    tours: "🌿 *Tours we can book for you:*\n\n1. Iguazú Falls – Argentine side\n2. Iguazú Falls – Brazilian side (passport needed)\n3. Boat ride under the falls\n4. Triple Frontier landmark at sunset\n5. Güirá Oga wildlife sanctuary\n\nWhich one interests you?",
+    tourOk: "Great! I'll ask the front desk to confirm today's schedule and price. 🙌",
+    askName: "Great choice: *{r}*. Whose name should the booking be under?",
+    deposit: "All set, {name}! 🎉 Here's your pre-booking:",
+    depositEnd: "To confirm it, a *30% deposit* is required: *{d}*.\n\n💳 Bank transfer or card payment link. Send the receipt here and I'll confirm right away. The balance is paid at check-in.",
+    receipt: "Received! 🙌 Your booking is *confirmed*. We'll message you the day before with directions. See you in Iguazú! 🌿",
+    human: "Let me connect you with a person at the front desk 👩‍💼",
+    thanks: "You're welcome! Just message me anytime. 😊",
+    fallback: "Sorry, I didn't quite get that 🙏 I can help with:",
+    reserveNoDates: "Great! First, which dates and how many guests?",
+    nights: "nights", dep: "30% deposit", room: "Room", dates: "Dates", guests: "Guests", total: "Total",
+    months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+    auto: ["Hi! Do you have a room from March 5 to 8 for 2 people?", "#pick3", "John Miller", "How do I get there from the airport?", "What tours do you offer?", "Done, I sent the deposit"],
+  },
+};
+
+const MONTH_KEYS = [["ene","jan"],["feb","fev"],["mar"],["abr","apr"],["may","mai"],["jun"],["jul"],["ago","aug"],["sep","set"],["oct","out"],["nov"],["dic","dez","dec"]];
+
+const $ = (id) => document.getElementById(id);
+const chat = $("chat"), chips = $("chips"), txt = $("txt");
+let lang = "es";
+let st = {};
+let busy = false;
+let autoRunning = false;
+
+const money = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+const now = () => new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const fmt = (s) => esc(s).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ""));
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const scroll = () => { chat.scrollTop = chat.scrollHeight; };
+
+function addMsg(text, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = fmt(text) + `<span class="t">${now()}</span>`;
+  chat.appendChild(d); scroll();
+}
+function addCard(title, rows, foot) {
+  const d = document.createElement("div");
+  d.className = "card";
+  d.innerHTML = `<div class="hd">${esc(title)}</div><div class="bd">` +
+    rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("") +
+    (foot ? `<div class="row" style="color:#667781;font-size:12px">${esc(foot)}</div>` : "") + "</div>";
+  chat.appendChild(d); scroll();
+}
+function setChips(list) {
+  chips.innerHTML = "";
+  list.forEach((c) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = c.label || c;
+    b.onclick = () => userSays(c.label || c, c.value);
+    chips.appendChild(b);
+  });
+}
+async function botTyping(ms) {
+  $("status").textContent = T[lang].typing;
+  const d = document.createElement("div");
+  d.className = "msg in"; d.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  chat.appendChild(d); scroll();
+  await sleep(ms);
+  d.remove();
+  $("status").textContent = T[lang].status;
+}
+async function bot(text, extra) {
+  await botTyping(Math.min(450 + text.length * 9, 1600));
+  addMsg(text, "in");
+  if (extra) { await sleep(250); extra(); }
+}
+
+/* ---------- comprensión ---------- */
+function detectLang(s) {
+  const n = norm(s);
+  const pt = /\b(ola|oi|voces|quarto|diaria|pessoas|obrigad|gostaria|tem vaga|quanto custa|como chego|passeios|reserva(r)? um|bom dia|boa tarde|boa noite|sinal|comprovante|janeiro|dezembro|enviei)\b/;
+  const en = /\b(hi|hello|room|rooms|available|availability|price|prices|rate|rates|how much|people|guests|book|booking|tours|thanks|thank you|deposit|airport|get there|night|nights|sent|march|january|december)\b/;
+  const es = /\b(hola|tienen|habitacion|personas|precio|cuanto|reservar|excursion|como llego|gracias|buen dia|buenas|sena|mande|diciembre|enero)\b/;
+  if (pt.test(n) && !es.test(n)) return "pt";
+  if (en.test(n) && !es.test(n) && !pt.test(n)) return "en";
+  if (es.test(n)) return "es";
+  return null;
+}
+function parseMonth(n) {
+  for (let i = 0; i < 12; i++) if (MONTH_KEYS[i].some((k) => new RegExp("\\b" + k).test(n))) return i;
+  return null;
+}
+function parseDates(s) {
+  const n = norm(s);
+  let m = n.match(/(\d{1,2})\s*\/\s*(\d{1,2})\D{1,12}?(\d{1,2})\s*\/\s*(\d{1,2})/);
+  let d1, d2, m1, m2;
+  if (m) { d1 = +m[1]; m1 = +m[2] - 1; d2 = +m[3]; m2 = +m[4] - 1; }
+  else {
+    m = n.match(/(\d{1,2})\s*(?:de\s+[a-z]+\s*)?(?:al|a|ao|to|-|hasta|ate|through|till|until)\s*(?:el\s+|o\s+|dia\s+)?(\d{1,2})(?!\s*(?:personas|pessoas|people|guests|adult|pax|p\b))/);
+    if (!m) return null;
+    d1 = +m[1]; d2 = +m[2];
+    const mo = parseMonth(n);
+    const today = new Date();
+    m1 = mo ?? today.getMonth();
+    if (mo === null && d1 < today.getDate()) m1 = (m1 + 1) % 12;
+    m2 = d2 < d1 ? (m1 + 1) % 12 : m1;
+  }
+  if (d1 < 1 || d1 > 31 || d2 < 1 || d2 > 31 || m1 > 11 || m2 > 11) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  let y = today.getFullYear();
+  let a = new Date(y, m1, d1);
+  if (a < today) { y++; a = new Date(y, m1, d1); }
+  let b = new Date(m2 < m1 ? y + 1 : y, m2, d2);
+  const nights = Math.round((b - a) / 864e5);
+  if (nights < 1 || nights > 30) return null;
+  return { a, b, nights };
+}
+function parsePeople(s) {
+  const n = norm(s);
+  const words = { un: 1, una: 1, uno: 1, um: 1, uma: 1, one: 1, dos: 2, dois: 2, duas: 2, two: 2, tres: 3, three: 3, cuatro: 4, quatro: 4, four: 4, cinco: 5, five: 5 };
+  let total = 0;
+  const re = /(\d+|un|una|uno|um|uma|one|dos|dois|duas|two|tres|three|cuatro|quatro|four|cinco|five)\s*(personas?|pessoas?|people|persons?|guests?|adultos?|adults?|pax|ninos?|nenes?|criancas?|kids?|children|chicos?|huespedes)/g;
+  let m;
+  while ((m = re.exec(n))) total += isNaN(m[1]) ? words[m[1]] : +m[1];
+  if (!total && /\b(pareja|casal|couple|mi esposa|mi novia|mi marido)\b/.test(n)) total = 2;
+  if (!total && /^\s*\d{1,2}\s*$/.test(n)) total = +n.trim();
+  return total || null;
+}
+function intent(s) {
+  const n = norm(s);
+  if (/comprobante|ya (te )?(mande|transferi|pague)|mande la sena|enviei|comprovante|sent the|paid|transferred|i sent|done.*(sent|paid)/.test(n)) return "receipt";
+  if (/persona real|humano|recepcion(ista)?\b.*hablar|hablar con|atendente|falar com|real person|human|speak to/.test(n)) return "human";
+  if (/check.?in|check.?out|horario|hora de (entrada|salida)|que hora|what time|entrada|saida|salida/.test(n)) return "checkin";
+  if (/como (llego|llegar|chego|chegar)|direccion|ubicacion|donde (estan|queda)|aeropuerto|aeroporto|airport|terminal|get there|getting here|location|address|where are|endereco|onde fica|desde foz|vindo de/.test(n)) return "howto";
+  if (/excursi|paseo|passeio|tour|cataratas|lancha|barco|boat|tres fronteras|tres fronteiras|guira|que hacer|o que fazer|things to do/.test(n)) return "tours";
+  if (/precio|tarifa|cuanto (sale|cuesta|esta)|valor|preco|quanto|diaria|rates?\b|price|how much|cost/.test(n)) return "prices";
+  if (/reserv|book|quiero (la|esa)|confirm/.test(n)) return "reserve";
+  if (/disponib|lugar|tienen (habitacion|lugar|cuarto)|hay (lugar|habitacion)|vaga|quarto|available|availability|any room|have a room|room for/.test(n)) return "avail";
+  if (/gracias|obrigad|thank/.test(n)) return "thanks";
+  if (/^(hola|buenas|buen dia|ola|oi|bom dia|boa (tarde|noite)|hi|hello|hey)\b/.test(n)) return "hi";
+  return null;
+}
+function fmtDate(d) {
+  const m = T[lang].months[d.getMonth()];
+  return lang === "en" ? `${m} ${d.getDate()}` : `${d.getDate()} de ${m}`;
+}
+function roomMatch(s) {
+  const n = norm(s);
+  const pick = n.match(/^#pick(\d)$/);
+  if (pick) return st.options ? st.options[+pick[1] - 1] : null;
+  if (!st.options) return null;
+  return st.options.find((r) => {
+    const w = norm(r.name[lang]).split(/\s+/)[0];
+    return n.includes(w) || n.includes(norm(r.name.es).split(/\s+/)[0]);
+  }) || null;
+}
+
+/* ---------- respuestas ---------- */
+async function showPrices() {
+  const t = T[lang];
+  await bot(t.prices);
+  addCard(H.name, H.rooms.map((r) => [r.name[lang] + " · " + r.cap + "p", money(r.price) + "/" + t.nightW]), t.sampleW);
+  await bot(t.pricesEnd);
+  setChips(t.chips.slice(0, 1).concat(t.chips.slice(2)));
+}
+async function showAvail() {
+  const t = T[lang];
+  const p = st.people;
+  const opts = H.rooms.filter((r) => r.cap >= p);
+  if (!opts.length) { await bot(fill(t.tooMany, { p })); setChips(t.chips); return; }
+  st.options = opts;
+  const a = fmtDate(st.dates.a), b = fmtDate(st.dates.b), n = st.dates.nights;
+  await bot(fill(t.avail, { a, b, n, p }));
+  addCard(H.name, opts.map((r) => [r.name[lang], money(r.price * n) + " " + t.totalW]), t.sampleW);
+  st.step = "pick";
+  await bot(t.pickRoom);
+  setChips(opts.map((r, i) => ({ label: r.name[lang], value: "#pick" + (i + 1) })));
+}
+async function confirmBooking() {
+  const t = T[lang];
+  const r = st.room, n = st.dates.nights, total = r.price * n, dep = total * H.depositPct / 100;
+  await bot(fill(t.deposit, { name: st.name.split(" ")[0] }));
+  addCard(H.name, [
+    [t.room, r.name[lang]],
+    [t.dates, fmtDate(st.dates.a) + " → " + fmtDate(st.dates.b)],
+    [t.guests, String(st.people)],
+    [t.total, money(total) + " (" + n + " " + t.nights + ")"],
+    [t.dep, money(dep)],
+  ], t.sampleW);
+  st.step = "deposit";
+  await bot(fill(t.depositEnd, { d: money(dep) }));
+  setChips([{ es: "Ya mandé la seña", pt: "Enviei o comprovante", en: "I sent the deposit" }[lang], t.chips[3], t.chips[4]]);
+}
+
+async function handle(raw) {
+  const t = () => T[lang];
+  const s = raw.trim();
+  if (!s) return;
+  if (!s.startsWith("#")) {
+    const dl = detectLang(s);
+    if (dl && dl !== lang) setLang(dl, false);
+  }
+  const it = s.startsWith("#") ? null : intent(s);
+  const dates = parseDates(s);
+  const people = parsePeople(s);
+  if (dates) st.dates = dates;
+  if (people) st.people = people;
+
+  // pasos del flujo
+  if (st.step === "pick") {
+    const r = roomMatch(s);
+    if (r) { st.room = r; st.step = "name"; await bot(fill(t().askName, { r: r.name[lang] })); setChips([]); return; }
+  }
+  if (st.step === "name" && !it && !dates && s.length >= 2 && s.length < 50) {
+    st.name = s.replace(/^(a nombre de|soy|me llamo|my name is|i'?m|sou|meu nome e)\s+/i, "");
+    await confirmBooking(); return;
+  }
+  if (it === "receipt" && st.step === "deposit") { st.step = "done"; await bot(t().receipt); setChips(t().chips.slice(3, 5)); return; }
+
+  if (it === "checkin") { await bot(t().checkin); setChips(t().chips); return; }
+  if (it === "howto") { await bot(t().howto); setChips(t().chips); return; }
+  if (it === "tours") { st.step = st.step === "deposit" ? "deposit" : "tours"; await bot(t().tours); setChips(["1", "2", "3", "4", "5"]); st.tourAsk = true; return; }
+  if (st.tourAsk && /^\s*[1-5]\s*$/.test(s)) { st.tourAsk = false; await bot(t().tourOk); setChips(t().chips); return; }
+  if (it === "human") { await bot(t().human); setChips(t().chips); return; }
+  if (it === "thanks") { await bot(t().thanks); setChips(t().chips); return; }
+  if (it === "prices" && !dates) { await showPrices(); return; }
+
+  const wantsRoom = it === "avail" || it === "reserve" || it === "prices" || dates || (people && st.dates) || st.step === "dates" || st.step === "people";
+  if (wantsRoom) {
+    if (!st.dates) { st.step = "dates"; await bot(it === "reserve" ? t().reserveNoDates : t().askDates); setChips([]); return; }
+    if (!st.people) { st.step = "people"; await bot(fill(t().askPeople, { a: fmtDate(st.dates.a), b: fmtDate(st.dates.b), n: st.dates.nights })); setChips(["1", "2", "3", "4"]); return; }
+    await showAvail(); return;
+  }
+  if (it === "hi") { await bot(t().hi); setChips(t().chips); return; }
+  await bot(t().fallback); setChips(t().chips);
+}
+
+/* chips → texto */
+function chipToText(label) {
+  const t = T[lang];
+  const i = t.chips.indexOf(label);
+  const map = {
+    es: ["Tienen disponibilidad?", "Precios", "Check-in", "Cómo llego?", "Excursiones", "Quiero reservar"],
+    pt: ["Tem disponibilidade?", "Preços", "Check-in", "Como chego?", "Passeios", "Quero reservar"],
+    en: ["Any availability?", "Rates", "Check-in", "How do I get there?", "Tours", "I want to book"],
+  };
+  if (i >= 0) return map[lang][i];
+  if (st.step === "people" && /^\d$/.test(label)) return label + { es: " personas", pt: " pessoas", en: " guests" }[lang];
+  return label;
+}
+async function userSays(label, value) {
+  if (busy) return;
+  busy = true; setChips([]);
+  const shown = chipToText(label);
+  addMsg(shown, "out");
+  try { await handle(value || shown); } finally { busy = false; }
+}
+
+/* ---------- UI ---------- */
+function setLang(l, greet) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll("#langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === l));
+  $("status").textContent = T[l].status;
+  $("demoNote").textContent = T[l].note;
+  $("sheetTxt").textContent = T[l].sheet;
+  txt.placeholder = T[l].ph;
+  if (greet) reset();
+}
+async function reset() {
+  st = {}; chat.innerHTML = "";
+  const day = document.createElement("div"); day.className = "day";
+  day.textContent = { es: "HOY", pt: "HOJE", en: "TODAY" }[lang];
+  chat.appendChild(day);
+  setChips([]);
+  busy = true;
+  await bot(T[lang].hi);
+  busy = false;
+  setChips(T[lang].chips);
+}
+async function runAuto(l) {
+  if (autoRunning) return;
+  autoRunning = true;
+  setLang(l, false);
+  await reset();
+  for (const line of T[l].auto) {
+    await sleep(1100);
+    let shown = line;
+    if (line.startsWith("#pick")) shown = st.options ? st.options[+line[5] - 1].name[lang] : line;
+    await typeIntoBox(shown);
+    txt.value = "";
+    addMsg(shown, "out"); setChips([]);
+    busy = true;
+    await handle(line);
+    busy = false;
+  }
+  autoRunning = false;
+}
+async function typeIntoBox(s) {
+  txt.value = "";
+  for (const ch of s) { txt.value += ch; await sleep(28); }
+  await sleep(250);
+}
+
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = txt.value.trim();
+  if (!v || busy || autoRunning) return;
+  txt.value = ""; txt.style.height = "";
+  userSays(v);
+});
+txt.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); } });
+txt.addEventListener("input", () => { txt.style.height = ""; txt.style.height = Math.min(txt.scrollHeight, 110) + "px"; });
+$("langs").addEventListener("click", (e) => { const l = e.target.dataset && e.target.dataset.l; if (l && !autoRunning && !busy) setLang(l, true); });
+$("menuBtn").onclick = () => $("sheet").classList.add("open");
+$("sheet").addEventListener("click", (e) => {
+  const a = e.target.dataset && e.target.dataset.a;
+  if (e.target.id === "sheet" || a) $("sheet").classList.remove("open");
+  if (!a || autoRunning) return;
+  if (a.startsWith("auto-")) runAuto(a.slice(5));
+  if (a === "reset" && !busy) reset();
+});
+
+const q = new URLSearchParams(location.search);
+setLang(T[q.get("lang")] ? q.get("lang") : "es", false);
+if (q.get("auto")) runAuto(lang); else reset();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
