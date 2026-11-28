@@ -228,6 +228,7 @@ function setChips(list) {
     b.onclick = () => userSays(c.label || c, c.value);
     chips.appendChild(b);
   });
+  requestAnimationFrame(scroll);
 }
 async function botTyping(ms) {
   $("status").textContent = T[lang].typing;
