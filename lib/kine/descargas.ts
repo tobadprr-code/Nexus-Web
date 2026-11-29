@@ -14,9 +14,12 @@ export { CONTENT_TYPE, MAX_FILE_BYTES } from "./archivos.ts";
  */
 const SIGNED_URL_MS = 10 * 60 * 1000;
 
-/** true si Vercel le pasó a la web el acceso al Blob (al conectarlo al proyecto). */
+/**
+ * true si Vercel le pasó a la web el acceso al Blob (al conectarlo al proyecto). Con BLOB_STORE_ID el SDK
+ * entra con el token OIDC de cada pedido (no siempre está en process.env), o con BLOB_READ_WRITE_TOKEN.
+ */
 export function blobReady(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.BLOB_READ_WRITE_TOKEN || (env.VERCEL_OIDC_TOKEN && env.BLOB_STORE_ID));
+  return Boolean(env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID);
 }
 
 /** Link para bajar un instalador privado, que vence a los 10 minutos. */
