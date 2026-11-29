@@ -221,6 +221,18 @@ return n`;
 
 type RawHash = Record<string, string> | null;
 
+/**
+ * El cliente va con automaticDeserialization: false (así un texto como "0800" no se vuelve un número), y
+ * con eso HGETALL llega como lista plana [campo, valor, campo, valor…]. La pasa a objeto; null si no existe.
+ */
+function toHash(raw: unknown): RawHash {
+  const pairs: [string, unknown][] = Array.isArray(raw)
+    ? Array.from({ length: Math.floor(raw.length / 2) }, (_, i): [string, unknown] => [String(raw[i * 2]), raw[i * 2 + 1]])
+    : raw && typeof raw === "object" ? Object.entries(raw) : [];
+  if (pairs.length === 0) return null;
+  return Object.fromEntries(pairs.map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]));
+}
+
 function parseDevices(raw: RawHash, seen: RawHash): Equipo[] {
   if (!raw) return [];
   return Object.entries(raw)
@@ -243,7 +255,7 @@ function parseDevices(raw: RawHash, seen: RawHash): Equipo[] {
 }
 
 function parseRecord(code: string, raw: RawHash, devices: RawHash, seen: RawHash): CodeRecord | null {
-  if (!raw || Object.keys(raw).length === 0) return null;
+  if (!raw) return null;
   return {
     code,
     name: raw.name ?? "",
@@ -273,7 +285,7 @@ export class RedisCodeStore implements CodeStore {
       p.hgetall(devicesKey(c));
       p.hgetall(seenKey(c));
     }
-    const res = (await p.exec()) as RawHash[];
+    const res = ((await p.exec()) as unknown[]).map((r) => toHash(r));
     return codes
       .map((c, i) => parseRecord(c, res[i * 3], res[i * 3 + 1], res[i * 3 + 2]))
       .filter((r): r is CodeRecord => r !== null);
@@ -284,7 +296,7 @@ export class RedisCodeStore implements CodeStore {
     p.hgetall(codeKey(code));
     p.hgetall(devicesKey(code));
     p.hgetall(seenKey(code));
-    const [raw, devices, seen] = (await p.exec()) as RawHash[];
+    const [raw, devices, seen] = ((await p.exec()) as unknown[]).map((r) => toHash(r));
     return parseRecord(code, raw, devices, seen);
   }
 
@@ -339,8 +351,8 @@ export class RedisCodeStore implements CodeStore {
   }
 
   async getVersion(tipo: Tipo): Promise<Version | null> {
-    const raw = (await this.redis.hgetall(versionKey(tipo))) as RawHash;
-    if (!raw || !raw.pathname) return null;
+    const raw = toHash(await this.redis.hgetall(versionKey(tipo)));
+    if (!raw?.pathname) return null;
     return { tipo, pathname: raw.pathname, size: Number(raw.size) || 0, uploadedAt: Number(raw.uploadedAt) || 0 };
   }
 

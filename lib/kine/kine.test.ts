@@ -10,7 +10,8 @@ import {
   checkForDownload, checkStatus, createForBuyer, isPanelSession, newPanelSession, newPathname, publishVersion, tipoOfPathname,
   tooManyAttempts,
 } from "./service.ts";
-import { MemoryCodeStore } from "./store.ts";
+import type { Redis } from "@upstash/redis";
+import { MemoryCodeStore, RedisCodeStore } from "./store.ts";
 
 const SECRET = "secreto-de-prueba-con-mas-de-32-caracteres!!";
 const T0 = Date.UTC(2026, 10, 28, 12, 0, 0);
@@ -326,5 +327,55 @@ describe("instaladores", () => {
     assert.equal((await store.getVersion("pc"))?.size, 39_000_000);
     assert.equal(await store.getVersion("tablet"), null);
     assert.equal((await publishVersion(store, { pathname: "kine/pc/x/NexusKine-Setup.exe", size: 1 }, T0)).ok, false);
+  });
+});
+
+/** Imita al cliente de Upstash con automaticDeserialization: false: HGETALL llega como lista plana. */
+function fakeUpstash(hashes: Record<string, string[]>, index: string[] = []): Redis {
+  const hgetall = async (key: string): Promise<string[]> => hashes[key] ?? [];
+  return {
+    hgetall,
+    zrange: async () => index,
+    pipeline() {
+      const pending: Promise<string[]>[] = [];
+      const p = {
+        hgetall(key: string) {
+          pending.push(hgetall(key));
+          return p;
+        },
+        exec: () => Promise.all(pending),
+      };
+      return p;
+    },
+  } as unknown as Redis;
+}
+
+describe("Upstash Redis (producción)", () => {
+  test("lee el instalador publicado aunque HGETALL llegue como lista plana", async () => {
+    const setup = "kine/pc/20261129-094113/NexusKine-Setup.exe";
+    const store = new RedisCodeStore(fakeUpstash({
+      "kine:version:pc": ["pathname", setup, "size", "39589534", "uploadedAt", "1795945283864"],
+    }));
+    assert.deepEqual(await store.getVersion("pc"), { tipo: "pc", pathname: setup, size: 39589534, uploadedAt: 1795945283864 });
+    assert.equal(await store.getVersion("tablet"), null, "todavía no se subió");
+  });
+
+  test("lee el cliente, sus equipos y cuándo los usó, sin convertir los textos", async () => {
+    const code = "KINE-7K3P-9QXA";
+    const store = new RedisCodeStore(fakeUpstash({
+      [`kine:c:${code}`]: [
+        "name", "Kine Centro", "note", "0800", "equipos", "2", "status", "suspendido",
+        "createdAt", "1000", "suspendedAt", "2000", "downloads", "3",
+      ],
+      [`kine:c:${code}:d`]: [PC, JSON.stringify({ tipo: "pc", modelo: "PC-RECEPCION", at: 1500 })],
+      [`kine:c:${code}:v`]: [PC, "5000"],
+    }, [code]));
+    const esperado = {
+      code, name: "Kine Centro", note: "0800", equipos: 2, status: "suspendido", createdAt: 1000, suspendedAt: 2000, downloads: 3,
+      devices: [{ id: PC, tipo: "pc", modelo: "PC-RECEPCION", at: 1500, visto: 5000 }],
+    };
+    assert.deepEqual(await store.get(code), esperado);
+    assert.deepEqual(await store.list(), [esperado]);
+    assert.equal(await store.get("KINE-2222-2222"), null, "no existe");
   });
 });
