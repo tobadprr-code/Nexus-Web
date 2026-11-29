@@ -32,6 +32,17 @@ const config: Config = {
           muted: "#a9b0aa",
           dim: "#7e857f",
         },
+        // Nexus Kine (/kine): los mismos colores que el sistema
+        kine: {
+          primary: "#0B5FCC",
+          dark: "#084A9C",
+          navy: "#0A2A4D",
+          accent: "#1CA7F2",
+          bg: "#F5F8FC",
+          line: "#E1E9F2",
+          text: "#16222E",
+          muted: "#5B6B7C",
+        },
         // Paleta real de WhatsApp (modo oscuro) para los mockups de chat
         wa: {
           green: "#25d366",
@@ -45,6 +56,8 @@ const config: Config = {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        kine: ["var(--font-kine)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "kine-display": ["var(--font-kine-display)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
         glow: "0 0 0 1px rgba(180,236,0,0.35), 0 12px 36px -12px rgba(180,236,0,0.55)",

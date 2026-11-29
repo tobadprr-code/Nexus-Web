@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test lib/kine/kine.test.ts"
   },
   "dependencies": {
+    "@upstash/redis": "1.41.1",
+    "@vercel/blob": "^2.9.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.454.0",
     "motion": "^14.14.0",
