@@ -85,11 +85,7 @@ function PackageCard({ pkg }: { pkg: HotelPackage }) {
         ))}
       </ul>
       <div className="mt-7 border-t border-dashed border-white/10 pt-5">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-dim">{pkg.priceLabel}</span>
-        <p className="mt-1">
-          <span className="text-4xl font-bold tracking-[-0.03em] text-brand">{pkg.price}</span>
-          <span className="text-ink-muted"> / mes</span>
-        </p>
+        <p className="text-xl font-semibold tracking-[-0.02em] text-brand">Cotización a medida</p>
         {pkg.priceNote ? <p className="mt-1 text-sm text-ink-dim">{pkg.priceNote}</p> : null}
       </div>
     </div>
@@ -227,7 +223,7 @@ export default function HotelesPage() {
                 </div>
               </div>
             </Reveal>
-            <p className="mt-4 text-sm text-ink-dim">Valores en pesos argentinos. Precio final según el tamaño del establecimiento.</p>
+            <p className="mt-4 text-sm text-ink-dim">Cada hotel es distinto: primero vemos qué necesitás y después te pasamos la cotización, sin cargo.</p>
           </div>
         </section>
 

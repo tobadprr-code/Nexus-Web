@@ -1,12 +1,10 @@
 // Contenido de la página /hoteles (oferta para hoteles, posadas y cabañas).
-// Precios confirmados por Tobias para la Ronda de Negocios Iguazú 2026.
+// Sin precios a propósito: cada hotel se cotiza a medida.
 
 export type HotelPackage = {
   number: string;
   name: string;
   pitch: string;
-  priceLabel: string;
-  price: string;
   priceNote?: string;
   featured?: boolean;
   features: string[];
@@ -17,8 +15,6 @@ export const HOTEL_PACKAGES: HotelPackage[] = [
     number: "01",
     name: "Más reservas directas",
     pitch: "Un recepcionista en tu WhatsApp que nunca deja una consulta sin responder.",
-    priceLabel: "desde",
-    price: "$180.000",
     featured: true,
     features: [
       "Recepcionista por WhatsApp con IA, las 24 h",
@@ -37,8 +33,6 @@ export const HOTEL_PACKAGES: HotelPackage[] = [
     number: "02",
     name: "Hotel ordenado",
     pitch: "Todo el hotel en un solo sistema, desde el celu o la compu.",
-    priceLabel: "desde",
-    price: "$200.000",
     features: [
       "Calendario de reservas y ocupación",
       "Ficha de huéspedes e historial",
@@ -54,9 +48,7 @@ export const HOTEL_PACKAGES: HotelPackage[] = [
     number: "03",
     name: "Infra segura",
     pitch: "Red, cámaras y servidores bien hechos, y alguien que los mantiene.",
-    priceLabel: "mantenimiento desde",
-    price: "$250.000",
-    priceNote: "Relevamiento sin cargo. Equipos e instalación se cotizan aparte.",
+    priceNote: "Equipos e instalación se cotizan aparte.",
     features: [
       "Wifi estable en todo el edificio",
       "Red de huéspedes separada del personal",
@@ -84,13 +76,17 @@ export const PAYMENT_PLANS = [
 ];
 
 export const HOTEL_STEPS = [
-  { title: "Charla y relevamiento", text: "Vamos al hotel y vemos qué conviene automatizar primero. Sin cargo." },
+  { title: "Charla y relevamiento", text: "Vemos qué necesita tu hotel y te pasamos una cotización. Sin cargo." },
   { title: "15 días de prueba", text: "Lo usás con huéspedes reales. Si no te sirve, no pagás nada." },
   { title: "Puesta en marcha", text: "Lo dejamos andando con tus datos y capacitamos al equipo." },
   { title: "Soporte cerca", text: "Ajustes, mejoras y atención en persona en Misiones." },
 ];
 
 export const HOTEL_FAQ = [
+  {
+    q: "¿Cuánto sale?",
+    a: "Depende de lo que necesite tu hotel. Primero charlamos, vemos qué te sirve y te pasamos una cotización a medida, sin cargo.",
+  },
   {
     q: "¿Tengo que dejar Booking?",
     a: "No. Las plataformas te traen gente nueva. Esto es para que quien ya te conoce, o te encuentra en Google o Instagram, reserve directo y sin comisión.",
