@@ -56,7 +56,7 @@ export const HOTEL_PACKAGES: HotelPackage[] = [
     pitch: "Red, cámaras y servidores bien hechos, y alguien que los mantiene.",
     priceLabel: "mantenimiento desde",
     price: "$250.000",
-    priceNote: "Equipos e instalación según relevamiento (sin cargo).",
+    priceNote: "Relevamiento sin cargo. Equipos e instalación se cotizan aparte.",
     features: [
       "Wifi estable en todo el edificio",
       "Red de huéspedes separada del personal",

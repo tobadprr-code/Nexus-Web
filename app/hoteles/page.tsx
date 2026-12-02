@@ -70,7 +70,7 @@ function PackageCard({ pkg }: { pkg: HotelPackage }) {
     <div className={cn("card relative flex h-full flex-col p-7", pkg.featured && "border-brand/50 shadow-glow")}>
       {pkg.featured ? (
         <span className="absolute -top-3 left-7 rounded-md bg-brand px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-ink">
-          El más pedido
+          Recomendado
         </span>
       ) : null}
       <span className="font-mono text-xs text-ink-dim">{pkg.number}</span>
@@ -214,7 +214,7 @@ export default function HotelesPage() {
                 <div>
                   <p className="text-2xl font-bold tracking-[-0.03em]">15 días de prueba gratis</p>
                   <p className="mt-1 text-[15px] font-medium opacity-80">
-                    Sin tarjeta ni compromiso · instalación sin cargo con 3 meses mínimo · 15% off combinando 2 paquetes
+                    Sin tarjeta ni compromiso · paquetes 1 y 2: instalación sin cargo con 3 meses mínimo · 15% off combinando 2 paquetes
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
